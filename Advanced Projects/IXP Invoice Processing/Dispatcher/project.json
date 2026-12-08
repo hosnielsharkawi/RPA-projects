@@ -1,0 +1,73 @@
+{
+  "name": "IXP Invoices",
+  "projectId": "37f3dbc8-dbc7-4730-aa71-4a00ece79ba2",
+  "description": "Blank Process",
+  "main": "Main.xaml",
+  "dependencies": {
+    "UiPath.Cryptography.Activities": "[2.2.1]",
+    "UiPath.DataService.Activities": "[26.10.1]",
+    "UiPath.DocumentUnderstanding.Activities": "[3.3.0]",
+    "UiPath.Excel.Activities": "[3.6.0-preview]",
+    "UiPath.Mail.Activities": "[2.12.0-preview]",
+    "UiPath.System.Activities": "[26.8.2]"
+  },
+  "webServices": [],
+  "entitiesStores": [
+    {
+      "serviceDocument": ".entities/EntitiesStore.json",
+      "namespace": "IXP_Invoices"
+    }
+  ],
+  "schemaVersion": "4.1",
+  "studioVersion": "26.0.203.0",
+  "projectVersion": "1.0.5",
+  "runtimeOptions": {
+    "autoDispose": false,
+    "netFrameworkLazyLoading": false,
+    "isPausable": true,
+    "isAttended": false,
+    "requiresUserInteraction": true,
+    "supportsPersistence": false,
+    "workflowSerialization": "NewtonsoftJson",
+    "excludedLoggedData": [
+      "Private:*",
+      "*password*"
+    ],
+    "executionType": "Workflow",
+    "readyForPiP": false,
+    "startsInPiP": false,
+    "mustRestoreAllDependencies": true,
+    "pipType": "ChildSession"
+  },
+  "designOptions": {
+    "projectProfile": "Developement",
+    "outputType": "Process",
+    "libraryOptions": {
+      "privateWorkflows": []
+    },
+    "processOptions": {
+      "ignoredFiles": []
+    },
+    "fileInfoCollection": [],
+    "saveToCloud": false
+  },
+  "expressionLanguage": "VisualBasic",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "2f30baed-8cab-44c1-b56d-a44c98109145",
+      "input": [],
+      "output": []
+    },
+    {
+      "filePath": "ReceivedEmails.xaml",
+      "uniqueId": "b712310a-ab36-4e2b-b5af-b08f411c3251",
+      "input": [],
+      "output": []
+    }
+  ],
+  "isTemplate": false,
+  "templateProjectData": {},
+  "publishData": {},
+  "targetFramework": "Windows"
+}

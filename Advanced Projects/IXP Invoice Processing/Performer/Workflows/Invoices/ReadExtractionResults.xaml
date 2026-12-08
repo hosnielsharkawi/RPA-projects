@@ -1,0 +1,90 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_Invoices_ReadExtractionResults" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:dux="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:nav="clr-namespace:UiPath.DocumentProcessing.Contracts.Extensions.Navigator.V1;assembly=UiPath.DocumentProcessing.Contracts" xmlns:p="http://schemas.uipath.com/workflow/activities/intelligentocr" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Process configuration (Settings and Constants of Data\Config.json)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="Extraction result from IXP, or the reviewer-validated result from Action Center." Name="in_ExtractionResults" Type="InArgument(dux:IDocumentData(dux:DictionaryData))" />
+    <x:Property sap2010:Annotation.AnnotationText="Every extracted simple field (top level and inside field groups): field name -&gt; value. Keys are case-insensitive." Name="out_InvoiceFields" Type="OutArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Line items of the invoice table named in Config InvoiceItemsTable; one column per table column." Name="out_dt_InvoiceItems" Type="OutArgument(sd:DataTable)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="24">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts.Results</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts.Extensions.Navigator.V1</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="24">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>UiPath.IntelligentOCR.StudioWeb.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.DocumentProcessing.Contracts</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Flattens an extraction result (IXP or reviewer-validated) into plain .NET types (Dictionary of fields + DataTable of line items), so the next steps do not depend on Document Understanding types. All text is trimmed." DisplayName="Read Extraction Results" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="nav:TableDataPoint" Name="ItemsTable" />
+      <Variable x:TypeArguments="scg:List(scg:Dictionary(x:String, x:String))" Name="ItemRows" />
+    </Sequence.Variables>
+    <Assign sap2010:Annotation.AnnotationText="Simple fields at the top level and inside each field group (first instance), except the line-items group (Config InvoiceItemsTable). A missing value becomes an empty string." DisplayName="Collect extracted fields" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[out_InvoiceFields]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[in_ExtractionResults.Data.Handler.GetSimpleFields().Concat(in_ExtractionResults.Data.Handler.GetFieldGroups().Where(Function(grp) grp.Values IsNot Nothing AndAlso grp.Values.Length &gt; 0 AndAlso Not (String.Equals(grp.FieldName, in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase) OrElse grp.FieldId.Split("."c).Last().Equals(in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase))).SelectMany(Function(grp) grp.Values(0).GetSimpleFields())).GroupBy(Function(fld) fld.FieldName.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) If(g.First().Value Is Nothing OrElse g.First().Value.Value Is Nothing, String.Empty, g.First().Value.Value.Trim()), StringComparer.OrdinalIgnoreCase)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign sap2010:Annotation.AnnotationText="Looks for the line-items table at the top level or inside a field group, by name or id (Config InvoiceItemsTable)." DisplayName="Find line items table" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="nav:TableDataPoint">[ItemsTable]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="nav:TableDataPoint">[in_ExtractionResults.Data.Handler.GetTables().Concat(in_ExtractionResults.Data.Handler.GetFieldGroups().Where(Function(grp) grp.Values IsNot Nothing AndAlso grp.Values.Length &gt; 0).SelectMany(Function(grp) grp.Values(0).GetTables())).FirstOrDefault(Function(t) String.Equals(t.FieldName, in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase) OrElse t.FieldId.Split("."c).Last().Equals(in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign sap2010:Annotation.AnnotationText="One dictionary per line item (field name -&gt; value): the rows of the line-items table, or else every instance of the repeating line-items field group (this IXP project models Items as a field group)." DisplayName="Collect line item rows" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(scg:Dictionary(x:String, x:String))">[ItemRows]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(scg:Dictionary(x:String, x:String))">[If(ItemsTable IsNot Nothing AndAlso Not ItemsTable.IsMissing, ItemsTable.Value.Rows.Select(Function(r) r.Cells.GroupBy(Function(c) c.FieldName.Trim()).ToDictionary(Function(cg) cg.Key, Function(cg) If(cg.First().Value Is Nothing OrElse cg.First().Value.Value Is Nothing, String.Empty, cg.First().Value.Value.Trim()))).ToList(), in_ExtractionResults.Data.Handler.GetFieldGroups().Where(Function(grp) grp.Values IsNot Nothing AndAlso (String.Equals(grp.FieldName, in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase) OrElse grp.FieldId.Split("."c).Last().Equals(in_Config("InvoiceItemsTable").ToString.Trim(), StringComparison.OrdinalIgnoreCase))).SelectMany(Function(grp) grp.Values).Select(Function(v) v.GetSimpleFields().GroupBy(Function(c) c.FieldName.Trim()).ToDictionary(Function(cg) cg.Key, Function(cg) If(cg.First().Value Is Nothing OrElse cg.First().Value.Value Is Nothing, String.Empty, cg.First().Value.Value.Trim()))).ToList())]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign sap2010:Annotation.AnnotationText="One DataTable row per line item, one column per field. No line items gives an empty DataTable." DisplayName="Convert line items to DataTable" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="sd:DataTable">[out_dt_InvoiceItems]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="sd:DataTable">[If(ItemRows.Count = 0, New DataTable(), If(JsonConvert.DeserializeObject(Of DataTable)(JsonConvert.SerializeObject(ItemRows)), New DataTable()))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log extraction summary" Level="Info" Message="[$&quot;Invoice data read: {out_InvoiceFields.Count} fields, {out_dt_InvoiceItems.Rows.Count} line items.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+  </Sequence>
+</Activity>

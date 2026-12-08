@@ -1,0 +1,239 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_Invoices_CheckInvoiceForReview" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Process configuration (Settings and Constants of Data\Config.json)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="Extracted invoice fields: IXP field name -&gt; value." Name="in_InvoiceFields" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Extracted line items, one row per item; columns are IXP field names." Name="in_dt_InvoiceItems" Type="InArgument(sd:DataTable)" />
+    <x:Property sap2010:Annotation.AnnotationText="Vendor problem from ValidateVendor.xaml (empty when the vendor is valid)." Name="in_VendorIssue" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Invoices with a Total above this go to review (Orchestrator asset named in Config InvoiceReviewThresholdAsset)." Name="in_ReviewThreshold" Type="InArgument(x:Decimal)" />
+    <x:Property sap2010:Annotation.AnnotationText="Every reason the invoice needs a human review; empty list = no review needed." Name="out_ReviewReasons" Type="OutArgument(scg:List(x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Explanation per IXP field name, shown to the reviewer as validator notes in Validation Station." Name="out_FieldNotes" Type="OutArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="16">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="16">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Collects every reason an invoice needs a human review. Nothing is thrown here.&#xA;- Missing required fields, amounts that are not numbers, invalid dates, no line items (Config RequiredInvoiceFields, AmountInvoiceFields, DateInvoiceFields, RequireLineItems).&#xA;- Line items: quantity x rate = amount.&#xA;- Subtotal = sum of the line amounts.&#xA;- Tax = (Subtotal - Discount) x TaxRate %.&#xA;- Total = Subtotal - Discount + Tax; a discount that is not taken off is reported as such.&#xA;- Vendor not in VendorsList / inactive.&#xA;- Total above the review threshold.&#xA;Amounts may differ by Config AmountTolerance. Field names come from Config InvoiceFieldMap / LineItemFieldMap." DisplayName="Check Invoice For Review" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="Invoice" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="Source" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="LineColumns" />
+      <Variable x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))" Name="ToDecimal" />
+      <Variable x:TypeArguments="s:Func(s:Nullable(x:Decimal), x:String)" Name="Fmt" />
+      <Variable x:TypeArguments="s:Func(sd:DataRow, x:String, s:Nullable(x:Decimal))" Name="Cell" />
+      <Variable x:TypeArguments="x:Decimal" Name="Tolerance" />
+      <Variable x:TypeArguments="x:String" Name="ItemsField" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="Subtotal" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="Discount" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="TaxRate" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="Tax" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="Total" />
+      <Variable x:TypeArguments="x:Decimal" Name="LinesSum" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="ExpectedTax" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="ExpectedTotal" />
+      <Variable x:TypeArguments="scg:List(scg:KeyValuePair(x:String, x:String))" Name="Issues" />
+    </Sequence.Variables>
+    <ui:MultipleAssign DisplayName="Prepare field maps and helpers" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="8">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[Source]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[in_Config("InvoiceFieldMap").ToString.Split(";"c).Select(Function(pair) pair.Split("="c)).Where(Function(pair) pair.Length = 2).ToDictionary(Function(pair) pair(0).Trim(), Function(pair) pair(1).Trim(), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[Invoice]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[Source.ToDictionary(Function(kv) kv.Key, Function(kv) If(in_InvoiceFields.ContainsKey(kv.Value), in_InvoiceFields(kv.Value).Trim(), String.Empty), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[LineColumns]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[in_Config("LineItemFieldMap").ToString.Split(";"c).Select(Function(pair) pair.Split("="c)).Where(Function(pair) pair.Length = 2).ToDictionary(Function(pair) pair(0).Trim(), Function(pair) pair(1).Trim(), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))">[ToDecimal]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))">[Function(text As String) If(Decimal.TryParse(Regex.Replace(If(text, String.Empty), "[^0-9.\-]", String.Empty), NumberStyles.Number, CultureInfo.InvariantCulture, Nothing), CType(Decimal.Parse(Regex.Replace(text, "[^0-9.\-]", String.Empty), NumberStyles.Number, CultureInfo.InvariantCulture), Decimal?), CType(Nothing, Decimal?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Func(s:Nullable(x:Decimal), x:String)">[Fmt]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Func(s:Nullable(x:Decimal), x:String)">[Function(value As Decimal?) If(value.HasValue, value.Value.ToString("N2", CultureInfo.InvariantCulture), "(empty)")]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Func(sd:DataRow, x:String, s:Nullable(x:Decimal))">[Cell]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Func(sd:DataRow, x:String, s:Nullable(x:Decimal))">[Function(row As DataRow, key As String) If(LineColumns.ContainsKey(key) AndAlso row.Table.Columns.Contains(LineColumns(key)), ToDecimal(row(LineColumns(key)).ToString), CType(Nothing, Decimal?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_7">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:Decimal">[Tolerance]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:Decimal">[Convert.ToDecimal(in_Config("AmountTolerance"), CultureInfo.InvariantCulture)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_8">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[ItemsField]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[in_Config("InvoiceItemsTable").ToString.Trim()]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <ui:MultipleAssign DisplayName="Read amounts and compute expected values" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="8">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_9">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[Subtotal]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Subtotal"))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_10">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[Discount]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Discount"))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_11">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[TaxRate]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("TaxRate"))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_12">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[Tax]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Tax"))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_13">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[Total]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Total"))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_14">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:Decimal">[LinesSum]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:Decimal">[in_dt_InvoiceItems.Rows.Cast(Of DataRow)().Sum(Function(row) Cell(row, "Amount").GetValueOrDefault())]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_15">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[ExpectedTax]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[If(Subtotal.HasValue AndAlso TaxRate.HasValue, CType(Math.Round((Subtotal.Value - Discount.GetValueOrDefault()) * TaxRate.Value / 100D, 2, MidpointRounding.AwayFromZero), Decimal?), CType(Nothing, Decimal?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_16">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Nullable(x:Decimal)">[ExpectedTotal]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[If(Subtotal.HasValue AndAlso Tax.HasValue, CType(Subtotal.Value - Discount.GetValueOrDefault() + Tax.Value, Decimal?), CType(Nothing, Decimal?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <Assign sap2010:Annotation.AnnotationText="Each check gives (IXP field name, message); a check that passes gives an empty message and is dropped." DisplayName="Run invoice checks" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(scg:KeyValuePair(x:String, x:String))">[Issues]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(scg:KeyValuePair(x:String, x:String))">[in_Config("RequiredInvoiceFields").ToString.Split(","c).Select(Function(name) name.Trim()).Where(Function(name) name &lt;&gt; String.Empty AndAlso (Not in_InvoiceFields.ContainsKey(name) OrElse String.IsNullOrWhiteSpace(in_InvoiceFields(name)))).Select(Function(name) New KeyValuePair(Of String, String)(name, "Required field " &amp; name &amp; " is empty.")).Concat(in_Config("AmountInvoiceFields").ToString.Split(","c).Select(Function(name) name.Trim()).Where(Function(name) name &lt;&gt; String.Empty AndAlso in_InvoiceFields.ContainsKey(name) AndAlso Not String.IsNullOrWhiteSpace(in_InvoiceFields(name)) AndAlso Not ToDecimal(in_InvoiceFields(name)).HasValue).Select(Function(name) New KeyValuePair(Of String, String)(name, name &amp; " '" &amp; in_InvoiceFields(name) &amp; "' is not a number."))).Concat(in_Config("DateInvoiceFields").ToString.Split(","c).Select(Function(name) name.Trim()).Where(Function(name) name &lt;&gt; String.Empty AndAlso in_InvoiceFields.ContainsKey(name) AndAlso Not String.IsNullOrWhiteSpace(in_InvoiceFields(name)) AndAlso Not DateTime.TryParse(in_InvoiceFields(name), CultureInfo.InvariantCulture, DateTimeStyles.None, Nothing)).Select(Function(name) New KeyValuePair(Of String, String)(name, name &amp; " '" &amp; in_InvoiceFields(name) &amp; "' is not a valid date."))).Concat(Enumerable.Repeat(New KeyValuePair(Of String, String)(ItemsField, "No line items were extracted from the invoice."), If(CBool(in_Config("RequireLineItems")) AndAlso in_dt_InvoiceItems.Rows.Count = 0, 1, 0))).Concat(in_dt_InvoiceItems.Rows.Cast(Of DataRow)().Select(Function(row, index) New KeyValuePair(Of String, String)(ItemsField, If(Not (Cell(row, "Quantity").HasValue AndAlso Cell(row, "Rate").HasValue AndAlso Cell(row, "Amount").HasValue), "Line " &amp; (index + 1).ToString &amp; ": quantity, rate or amount is empty.", If(Math.Abs(Math.Round(Cell(row, "Quantity").Value * Cell(row, "Rate").Value, 2, MidpointRounding.AwayFromZero) - Cell(row, "Amount").Value) &gt; Tolerance, "Line " &amp; (index + 1).ToString &amp; ": quantity " &amp; Fmt(Cell(row, "Quantity")) &amp; " x rate " &amp; Fmt(Cell(row, "Rate")) &amp; " = " &amp; Fmt(Math.Round(Cell(row, "Quantity").Value * Cell(row, "Rate").Value, 2, MidpointRounding.AwayFromZero)) &amp; ", but the amount is " &amp; Fmt(Cell(row, "Amount")) &amp; ".", String.Empty))))).Concat({New KeyValuePair(Of String, String)(Source("Subtotal"), If(Subtotal.HasValue AndAlso in_dt_InvoiceItems.Rows.Count &gt; 0 AndAlso Math.Abs(LinesSum - Subtotal.Value) &gt; Tolerance, "Subtotal is " &amp; Fmt(Subtotal) &amp; ", but the line amounts add up to " &amp; Fmt(LinesSum) &amp; ".", String.Empty)), New KeyValuePair(Of String, String)(Source("Tax"), If(Tax.HasValue AndAlso ExpectedTax.HasValue AndAlso Math.Abs(ExpectedTax.Value - Tax.Value) &gt; Tolerance, "Tax is " &amp; Fmt(Tax) &amp; ", but (subtotal " &amp; Fmt(Subtotal) &amp; " - discount " &amp; Fmt(Discount.GetValueOrDefault()) &amp; ") x " &amp; Fmt(TaxRate) &amp; "% = " &amp; Fmt(ExpectedTax) &amp; ".", String.Empty)), New KeyValuePair(Of String, String)(Source("Total"), If(Total.HasValue AndAlso ExpectedTotal.HasValue AndAlso Math.Abs(ExpectedTotal.Value - Total.Value) &gt; Tolerance, If(Discount.GetValueOrDefault() &gt; 0D AndAlso Math.Abs(Subtotal.Value + Tax.Value - Total.Value) &lt;= Tolerance, "Discount " &amp; Fmt(Discount) &amp; " was not applied: total " &amp; Fmt(Total) &amp; " = subtotal " &amp; Fmt(Subtotal) &amp; " + tax " &amp; Fmt(Tax) &amp; ", expected " &amp; Fmt(ExpectedTotal) &amp; ".", "Total is " &amp; Fmt(Total) &amp; ", but subtotal " &amp; Fmt(Subtotal) &amp; " - discount " &amp; Fmt(Discount.GetValueOrDefault()) &amp; " + tax " &amp; Fmt(Tax) &amp; " = " &amp; Fmt(ExpectedTotal) &amp; "."), String.Empty)), New KeyValuePair(Of String, String)(in_Config("VendorIdField").ToString.Trim(), If(in_VendorIssue, String.Empty)), New KeyValuePair(Of String, String)(Source("Total"), If(Total.HasValue AndAlso Total.Value &gt; in_ReviewThreshold, "Total " &amp; Fmt(Total) &amp; " is above the review threshold of " &amp; Fmt(in_ReviewThreshold) &amp; ".", String.Empty))}).Where(Function(issue) Not String.IsNullOrWhiteSpace(issue.Value)).ToList()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:MultipleAssign DisplayName="Return review reasons and field notes" sap2010:WorkflowViewState.IdRef="MultipleAssign_3">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_17">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:List(x:String)">[out_ReviewReasons]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:List(x:String)">[Issues.Select(Function(issue) issue.Value.Trim()).ToList()]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_18">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[out_FieldNotes]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[Issues.Where(Function(issue) Not String.IsNullOrWhiteSpace(issue.Key)).GroupBy(Function(issue) issue.Key.Trim(), StringComparer.OrdinalIgnoreCase).ToDictionary(Function(g) g.Key, Function(g) String.Join(" | ", g.Select(Function(issue) issue.Value.Trim())), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <ui:LogMessage DisplayName="Log review check result" Level="Info" Message="[If(out_ReviewReasons.Count = 0, &quot;Invoice checks passed; no human review needed.&quot;, &quot;Invoice needs human review: &quot; &amp; String.Join(&quot; | &quot;, out_ReviewReasons))]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+  </Sequence>
+</Activity>

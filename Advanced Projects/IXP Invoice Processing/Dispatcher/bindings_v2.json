@@ -1,0 +1,25 @@
+{
+  "version": "2.0",
+  "resources": [
+    {
+      "activityDisplayName": "Move IMAP Email",
+      "activityId": "MoveIMAPMailMessageToFolder_2",
+      "resource": "Connection",
+      "key": "4ccad896-d7f6-4dd9-b588-98097daefd17",
+      "id": "Connection4ccad896-d7f6-4dd9-b588-98097daefd174ccad896-d7f6-4dd9-b588-98097daefd17False",
+      "value": {
+        "ConnectionId": {
+          "defaultValue": "4ccad896-d7f6-4dd9-b588-98097daefd17",
+          "isExpression": false,
+          "displayName": "Connection",
+          "description": "The connection to be used"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.2",
+        "UseConnectionService": "True",
+        "Connector": "uipath-mail-mail"
+      }
+    }
+  ]
+}

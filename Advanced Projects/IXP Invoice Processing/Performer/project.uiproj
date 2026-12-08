@@ -1,0 +1,6 @@
+{
+  "Name": "IXP Invoices_Performer",
+  "ProjectType": "Process",
+  "Description": "Robotic Enterprise Framework",
+  "MainFile": "Main.xaml"
+}

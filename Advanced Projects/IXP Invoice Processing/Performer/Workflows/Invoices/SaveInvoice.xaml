@@ -1,0 +1,253 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_Invoices_SaveInvoice" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:local="clr-namespace:IXP_Invoices_Performer;assembly=DataService.IXP_Invoices_Performer" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:uda="clr-namespace:UiPath.DataService.Activities;assembly=UiPath.DataService.Activities.Core" xmlns:udam="clr-namespace:UiPath.DataService.Activities.Models;assembly=UiPath.DataService.Activities.Core" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Process configuration (Settings and Constants of Data\Config.json). Uses InvoiceFieldMap and LineItemFieldMap." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="Extracted invoice fields: IXP field name -&gt; value." Name="in_InvoiceFields" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Extracted line items, one row per item; columns are IXP field names." Name="in_dt_InvoiceItems" Type="InArgument(sd:DataTable)" />
+    <x:Property sap2010:Annotation.AnnotationText="The invoice's vendor record from VendorsList (from ValidateVendor.xaml); Nothing saves the invoice without a vendor link." Name="in_Vendor" Type="InArgument(local:VendorsList)" />
+    <x:Property sap2010:Annotation.AnnotationText="Vendor ID as read from the invoice (VndID); always saved in VendorCode." Name="in_VendorCode" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="SHA256 of the invoice file (queue item Reference)." Name="in_FileHash" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Original file name of the invoice (queue item OriginalFileName)." Name="in_SourceFile" Type="InArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="24">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.DataService.Activities</x:String>
+      <x:String>UiPath.DataService.Activities.Models</x:String>
+      <x:String>UiPath.DataService.Definition</x:String>
+      <x:String>IXP_Invoices_Performer</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="24">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
+      <AssemblyReference>DataService.IXP_Invoices_Performer</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Saves one invoice to Data Service: a record in Invoices, then its line items in InvoiceLines.&#xA;1. Same FileHash already saved -&gt; a retry of a finished save: nothing is written again (duplicate invoice numbers are checked earlier in CheckDuplicateInvoice.xaml).&#xA;2. No vendor record (approved by a reviewer but not in VendorsList) -&gt; saved without a vendor link; VendorCode always keeps the vendor ID.&#xA;3. Line items fail to save -&gt; the new invoice record is deleted again and the error is rethrown (system exception, queue retry)." DisplayName="Save Invoice" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="Invoice" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="LineColumns" />
+      <Variable x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))" Name="ToDecimal" />
+      <Variable x:TypeArguments="s:Func(x:String, s:Nullable(s:DateTime))" Name="ToDate" />
+      <Variable x:TypeArguments="scg:IList(local:Invoices)" Name="SameFileInvoices" />
+      <Variable x:TypeArguments="local:Invoices" Name="SavedInvoice" />
+      <Variable x:TypeArguments="scg:List(local:InvoiceLines)" Name="Lines" />
+    </Sequence.Variables>
+    <ui:MultipleAssign DisplayName="Map invoice data to entity fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[Invoice]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[in_Config("InvoiceFieldMap").ToString.Split(";"c).Select(Function(pair) pair.Split("="c)).Where(Function(pair) pair.Length = 2).ToDictionary(Function(pair) pair(0).Trim(), Function(pair) If(in_InvoiceFields.ContainsKey(pair(1).Trim()), in_InvoiceFields(pair(1).Trim()).Trim(), String.Empty), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[LineColumns]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[in_Config("LineItemFieldMap").ToString.Split(";"c).Select(Function(pair) pair.Split("="c)).Where(Function(pair) pair.Length = 2).ToDictionary(Function(pair) pair(0).Trim(), Function(pair) pair(1).Trim(), StringComparer.OrdinalIgnoreCase)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))">[ToDecimal]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Func(x:String, s:Nullable(x:Decimal))">[Function(text As String) If(Decimal.TryParse(Regex.Replace(If(text, String.Empty), "[^0-9.\-]", String.Empty), NumberStyles.Number, CultureInfo.InvariantCulture, Nothing), CType(Decimal.Parse(Regex.Replace(text, "[^0-9.\-]", String.Empty), NumberStyles.Number, CultureInfo.InvariantCulture), Decimal?), CType(Nothing, Decimal?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="s:Func(x:String, s:Nullable(s:DateTime))">[ToDate]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="s:Func(x:String, s:Nullable(s:DateTime))">[Function(text As String) If(DateTime.TryParse(If(text, String.Empty).Trim(), CultureInfo.InvariantCulture, DateTimeStyles.None, Nothing), CType(DateTime.Parse(text.Trim(), CultureInfo.InvariantCulture).Date, DateTime?), CType(Nothing, DateTime?))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <uda:QueryEntityRecords x:TypeArguments="local:Invoices" OutputRecords="[SameFileInvoices]" SortAscending="True" SortByField="{x:Null}" TotalRecords="{x:Null}" ContinueOnError="False" DisplayName="Find invoice saved from the same file" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" QueriedEntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" Skip="0" TimeoutInMs="30000" Top="1" sap2010:WorkflowViewState.IdRef="QueryEntityRecords`1_1">
+      <uda:QueryEntityRecords.FilterArguments>
+        <uda:FilterArgument FilterActivityType="{x:Null}">
+          <uda:FilterArgument.Filter>
+            <uda:GroupFilter Index="0" Operator="AND">
+              <uda:GroupFilter.Filters>
+                <scg:List x:TypeArguments="uda:SimpleFilter" Capacity="4">
+                  <uda:SimpleFilter ExpressionValue="{x:Null}" FieldName="FileHash" FieldType="UiPath.DataService.Core.Models.EntityField" Operator="=" ValueIndex="0" />
+                </scg:List>
+              </uda:GroupFilter.Filters>
+              <uda:GroupFilter.Groups>
+                <scg:List x:TypeArguments="uda:GroupFilter" Capacity="0" />
+              </uda:GroupFilter.Groups>
+            </uda:GroupFilter>
+          </uda:FilterArgument.Filter>
+        </uda:FilterArgument>
+      </uda:QueryEntityRecords.FilterArguments>
+      <uda:QueryEntityRecords.FilterValues>
+        <scg:List x:TypeArguments="InArgument" Capacity="4">
+          <InArgument x:TypeArguments="x:String">[in_FileHash.Trim()]</InArgument>
+        </scg:List>
+      </uda:QueryEntityRecords.FilterValues>
+    </uda:QueryEntityRecords>
+    <If Condition="[SameFileInvoices IsNot Nothing AndAlso SameFileInvoices.Count &gt; 0]" DisplayName="If this file is already saved" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:LogMessage DisplayName="Log invoice already saved" Level="Warn" Message="[&quot;Invoice file &quot; &amp; in_SourceFile &amp; &quot; is already saved in Invoices (record &quot; &amp; SameFileInvoices(0).Id.ToString &amp; &quot;); nothing is written again.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <uda:CreateEntityRecord x:TypeArguments="local:Invoices" OutputEntity="[SavedInvoice]" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Create invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputEntityInFieldView="[New Invoices() With {.InvoiceNumber = Invoice(&quot;InvoiceNumber&quot;), .Vendor = If(in_Vendor Is Nothing, Nothing, New VendorsList() With {.Id = in_Vendor.Id}), .VendorCode = If(in_VendorCode, String.Empty).Trim(),.IssueDate = ToDate(Invoice(&quot;IssueDate&quot;)), .DueDate = ToDate(Invoice(&quot;DueDate&quot;)), .Description = Invoice(&quot;Description&quot;), .Subtotal = ToDecimal(Invoice(&quot;Subtotal&quot;)), .Discount = ToDecimal(Invoice(&quot;Discount&quot;)), .TaxRate = ToDecimal(Invoice(&quot;TaxRate&quot;)), .Tax = ToDecimal(Invoice(&quot;Tax&quot;)), .Total = ToDecimal(Invoice(&quot;Total&quot;)), .Currency = Invoice(&quot;Currency&quot;), .SourceFile = in_SourceFile.Trim(), .FileHash = in_FileHash.Trim()}]" IsInRecordView="[False]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateEntityRecord`1_1">
+            <uda:CreateEntityRecord.State>
+              <udam:RecordState IsInRecordView="False" RequiredFieldCount="2">
+                <udam:RecordState.SelectedFields>
+                  <scg:List x:TypeArguments="udam:DynamicEntityField" Capacity="16">
+                    <udam:DynamicEntityField Id="2c187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="True" Name="InvoiceNumber">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[Invoice("InvoiceNumber")]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="2d187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Vendor">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[If(in_Vendor Is Nothing, Nothing, in_Vendor.Id.ToString)]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="49ed5953-1ef3-f111-91f2-000d3ab0541e" IsRequired="False" Name="VendorCode">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[If(in_VendorCode, String.Empty).Trim()]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="2f187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="IssueDate">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(s:DateTime)">[ToDate(Invoice("IssueDate"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="30187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="DueDate">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(s:DateTime)">[ToDate(Invoice("DueDate"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="31187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Description">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[Invoice("Description")]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="32187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Subtotal">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Subtotal"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="33187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Discount">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Discount"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="34187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="TaxRate">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("TaxRate"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="35187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Tax">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Tax"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="36187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Total">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="s:Nullable(x:Decimal)">[ToDecimal(Invoice("Total"))]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="37187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="Currency">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[Invoice("Currency")]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="38187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="False" Name="SourceFile">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[in_SourceFile.Trim()]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                    <udam:DynamicEntityField Id="39187a76-0ff3-f111-91f2-000d3ab0541e" IsRequired="True" Name="FileHash">
+                      <udam:DynamicEntityField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:String">[in_FileHash.Trim()]</InArgument>
+                      </udam:DynamicEntityField.ArgumentValue>
+                    </udam:DynamicEntityField>
+                  </scg:List>
+                </udam:RecordState.SelectedFields>
+              </udam:RecordState>
+            </uda:CreateEntityRecord.State>
+          </uda:CreateEntityRecord>
+          <Assign sap2010:Annotation.AnnotationText="One InvoiceLines record per line item, linked to the new invoice. Column names come from Config LineItemFieldMap (entity field=IXP column)." DisplayName="Build line item records" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="scg:List(local:InvoiceLines)">[Lines]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="scg:List(local:InvoiceLines)">[in_dt_InvoiceItems.Rows.Cast(Of DataRow)().Select(Function(row, index) New InvoiceLines() With {.Invoice = New Invoices() With {.Id = SavedInvoice.Id}, .LineNo = index + 1, .Item = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Item")), row(LineColumns("Item")).ToString.Trim(), String.Empty), .Description = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Description")), row(LineColumns("Description")).ToString.Trim(), String.Empty), .Quantity = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Quantity")), ToDecimal(row(LineColumns("Quantity")).ToString), Nothing), .Rate = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Rate")), ToDecimal(row(LineColumns("Rate")).ToString), Nothing), .Amount = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Amount")), ToDecimal(row(LineColumns("Amount")).ToString), Nothing)}).ToList()]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <If Condition="[Lines.Count &gt; 0]" DisplayName="If the invoice has line items" sap2010:WorkflowViewState.IdRef="If_3">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                <TryCatch sap2010:Annotation.AnnotationText="If the line items cannot be saved, the invoice record just created is deleted again, so a retry starts clean. The original exception is rethrown." DisplayName="Save line items or undo the invoice" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                  <TryCatch.Try>
+                    <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                      <uda:CreateMultipleEntityRecords x:TypeArguments="local:InvoiceLines" FailedRecords="{x:Null}" OutputRecords="{x:Null}" ContinueBatchOnFailure="False" ContinueOnError="False" DisplayName="Create line item records" EntityId="667a4585-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputRecords="[Lines]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateMultipleEntityRecords`1_1" />
+                    </Sequence>
+                  </TryCatch.Try>
+                  <TryCatch.Catches>
+                    <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                      <ActivityAction x:TypeArguments="s:Exception">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                          <ui:LogMessage DisplayName="Log line items failed" Level="Error" Message="[&quot;Saving the line items failed; deleting invoice record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;. &quot; &amp; exception.ToString()]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+                          <uda:DeleteEntityRecord x:TypeArguments="local:Invoices" ContinueOnError="True" DisplayName="Delete the new invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" RecordId="[SavedInvoice.Id]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="DeleteEntityRecord`1_1" />
+                          <Rethrow DisplayName="Rethrow line items error" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                        </Sequence>
+                      </ActivityAction>
+                    </Catch>
+                  </TryCatch.Catches>
+                </TryCatch>
+              </Sequence>
+            </If.Then>
+          </If>
+          <ui:LogMessage DisplayName="Log invoice saved" Level="Info" Message="[&quot;Invoice &quot; &amp; Invoice(&quot;InvoiceNumber&quot;) &amp; &quot; saved to Data Service (record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;) with &quot; &amp; Lines.Count.ToString &amp; &quot; line items.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+        </Sequence>
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>

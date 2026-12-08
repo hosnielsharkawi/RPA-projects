@@ -1,0 +1,139 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "87c7fd98-a6df-41fd-9ccf-05868ffb0187",
+      "type": "process"
+    },
+    {
+      "filePath": "Workflows\\Invoices\\ReviewInvoice.xaml",
+      "uniqueId": "dbff08f9-54e3-4724-8065-2607820a3416",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_Config": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Process configuration (Settings and Constants of Data\\Config.json). Uses FolderName, ReviewTaskCatalog, ReviewBucketName, ReviewPriority."
+          },
+          "in_ExtractionResults": {
+            "$ref": "#/definitions/job-attachment",
+            "description": "The IXP extraction result to review."
+          },
+          "in_ReviewReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Why the invoice needs review (from CheckInvoiceForReview.xaml); shown in the task title."
+          },
+          "in_FieldNotes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Explanation per IXP field name; written as validator notes on those fields."
+          },
+          "in_InvoiceLabel": {
+            "type": "string",
+            "description": "Short invoice label for the task title, e.g. INV-2025-1023 | V999 | Total 60,845.15."
+          },
+          "in_LocalFilePath": {
+            "type": "string",
+            "description": "Local copy of the invoice; deleted as soon as the task is created (the task keeps its own copy in the review bucket)."
+          }
+        },
+        "required": [],
+        "definitions": {
+          "job-attachment": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "Orchestrator attachment key"
+              },
+              "FullName": {
+                "type": "string",
+                "description": "File name"
+              },
+              "MimeType": {
+                "type": "string",
+                "description": "The MIME type of the content, such as \"application/json\" or \"image/png"
+              },
+              "Metadata": {
+                "type": "object",
+                "description": "Dictionary<string, string> of metadata",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "ID"
+            ],
+            "x-uipath-resource-kind": "JobAttachment"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "out_ValidatedResults": {
+            "$ref": "#/definitions/job-attachment",
+            "description": "The reviewer's corrected data (only when approved)."
+          },
+          "out_Decision": {
+            "type": "string",
+            "description": "Approved or Rejected."
+          },
+          "out_ReviewedBy": {
+            "type": "string",
+            "description": "Name of the user who completed the task in Action Center."
+          },
+          "out_RejectionReason": {
+            "type": "string",
+            "description": "Reason the reviewer gave when rejecting (empty when approved)."
+          },
+          "out_TaskId": {
+            "type": "string",
+            "description": "Action Center task ID."
+          }
+        },
+        "definitions": {
+          "job-attachment": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "Orchestrator attachment key"
+              },
+              "FullName": {
+                "type": "string",
+                "description": "File name"
+              },
+              "MimeType": {
+                "type": "string",
+                "description": "The MIME type of the content, such as \"application/json\" or \"image/png"
+              },
+              "Metadata": {
+                "type": "object",
+                "description": "Dictionary<string, string> of metadata",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "ID"
+            ],
+            "x-uipath-resource-kind": "JobAttachment"
+          }
+        }
+      }
+    }
+  ]
+}

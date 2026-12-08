@@ -1,0 +1,6 @@
+{
+  "Name": "IXP Invoices",
+  "ProjectType": "Process",
+  "Description": "Blank Process",
+  "MainFile": "Main.xaml"
+}

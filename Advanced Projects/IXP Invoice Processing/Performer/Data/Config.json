@@ -1,0 +1,37 @@
+{
+  "Settings": {
+    "logF_BusinessProcessName": "IXP Invoices_Performer",
+    "QueueName": "Q_InvoiceProcessing",
+    "FolderName": "Development",
+    "BucketName": "InvoicesBucket",
+    "TempFolder": "Data\\Temp",
+    "InvoiceReviewThresholdAsset": "InvoiceReviewThreshold",
+    "ReviewTaskCatalog": "InvoiceReview",
+    "ReviewBucketName": "InvoiceValidationBucket"
+  },
+  "Constants": {
+    "MaxRetryNumber": 0,
+    "MaxConsecutiveSystemExceptions": 3,
+    "ExScreenshotsFolderPath": "Exceptions_Screenshots",
+    "LogMessage_GetTransactionData": "Processing Transaction Number: ",
+    "LogMessage_GetTransactionDataError": "Error getting transaction data for Transaction Number: ",
+    "LogMessage_Success": "Transaction Successful.",
+    "LogMessage_BusinessRuleException": "Business rule exception.",
+    "LogMessage_ApplicationException": "System exception.",
+    "ExceptionMessage_ConsecutiveErrors": "The maximum number of consecutive system exceptions was reached. ",
+    "RetryNumberGetTransactionItem": 2,
+    "RetryNumberSetTransactionStatus": 2,
+    "ShouldMarkJobAsFaulted": false,
+    "InvoiceFileExtension": ".pdf",
+    "InvoiceItemsTable": "Items",
+    "RequiredInvoiceFields": "InvID,IssueDate,VndName,Total",
+    "AmountInvoiceFields": "Subtotal,Tax,Total",
+    "DateInvoiceFields": "IssueDate,DueDate",
+    "RequireLineItems": true,
+    "VendorIdField": "VndID",
+    "AmountTolerance": 0.01,
+    "ReviewPriority": "Medium",
+    "InvoiceFieldMap": "InvoiceNumber=InvID;IssueDate=IssueDate;DueDate=DueDate;Description=DescriptionInvoice;Subtotal=Subtotal;Discount=Discount;TaxRate=Tax Rate;Tax=Tax;Total=Total;Currency=Currency",
+    "LineItemFieldMap": "Item=ITEM;Description=DESCRIPTION;Quantity=QTY;Rate=RATE;Amount=AMOUNT"
+  }
+}

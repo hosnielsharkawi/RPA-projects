@@ -1,0 +1,265 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_Invoices_ReviewInvoice" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:duVal="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataValidation;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:dux="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sc="clr-namespace:System.Collections;assembly=System.Private.CoreLib" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:uiex="clr-namespace:UiPath.IntelligentOCR.Exceptions;assembly=UiPath.IntelligentOCR" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Process configuration (Settings and Constants of Data\Config.json). Uses FolderName, ReviewTaskCatalog, ReviewBucketName, ReviewPriority." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="The IXP extraction result to review." Name="in_ExtractionResults" Type="InArgument(dux:IDocumentData(dux:DictionaryData))" />
+    <x:Property sap2010:Annotation.AnnotationText="Why the invoice needs review (from CheckInvoiceForReview.xaml); shown in the task title." Name="in_ReviewReasons" Type="InArgument(scg:List(x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Explanation per IXP field name; written as validator notes on those fields." Name="in_FieldNotes" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Short invoice label for the task title, e.g. INV-2025-1023 | V999 | Total 60,845.15." Name="in_InvoiceLabel" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Local copy of the invoice; deleted as soon as the task is created (the task keeps its own copy in the review bucket)." Name="in_LocalFilePath" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="The reviewer's corrected data (only when approved)." Name="out_ValidatedResults" Type="OutArgument(dux:IDocumentData(dux:DictionaryData))" />
+    <x:Property sap2010:Annotation.AnnotationText="Approved or Rejected." Name="out_Decision" Type="OutArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Name of the user who completed the task in Action Center." Name="out_ReviewedBy" Type="OutArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Reason the reviewer gave when rejecting (empty when approved)." Name="out_RejectionReason" Type="OutArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Action Center task ID." Name="out_TaskId" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="24">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.IntelligentOCR.Exceptions</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction</x:String>
+      <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DataValidation</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts.Results</x:String>
+      <x:String>UiPath.DocumentProcessing.Contracts.Extensions.Navigator.V1</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <scg:List x:TypeArguments="AssemblyReference" Capacity="24">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>UiPath.IntelligentOCR</AssemblyReference>
+      <AssemblyReference>UiPath.IntelligentOCR.StudioWeb.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.DocumentProcessing.Contracts</AssemblyReference>
+    </scg:List>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Human-in-the-loop review in Action Center (Validation Station).&#xA;1. Each problem is written as a validator note on its field, and the task title lists the reasons.&#xA;2. Create Validation Task in Config ReviewTaskCatalog (unassigned), FolderName, ReviewBucketName.&#xA;3. Wait for the reviewer (the job is suspended; persistence). Submit = Approved with the corrected data; Reject = Rejected with the reviewer's reason.&#xA;4. The reviewer's name is read from the task in Orchestrator." DisplayName="Review Invoice" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="duVal:CreatedValidationAction(dux:DictionaryData)" Name="CreatedTask" />
+      <Variable x:TypeArguments="x:String" Name="TaskTitle" />
+      <Variable x:TypeArguments="x:String" Name="TaskJson" />
+      <Variable x:TypeArguments="x:Int32" Name="TaskStatusCode" />
+      <Variable x:TypeArguments="x:String" Name="TaskDataJson" />
+      <Variable x:TypeArguments="x:Int32" Name="TaskDataStatusCode" />
+    </Sequence.Variables>
+    <ui:ForEach x:TypeArguments="scg:KeyValuePair(x:String, x:String)" DisplayName="Write a note on each field with a problem" sap2010:WorkflowViewState.IdRef="ForEach`1_1">
+      <ui:ForEach.Values>
+        <InArgument x:TypeArguments="sc:IEnumerable">[in_FieldNotes]</InArgument>
+      </ui:ForEach.Values>
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="scg:KeyValuePair(x:String, x:String)">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="scg:KeyValuePair(x:String, x:String)" Name="note" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <If Condition="[in_ExtractionResults.Data.Handler.GetFields(Function(f) f.FieldName IsNot Nothing AndAlso f.FieldName.Trim().Equals(note.Key, StringComparison.OrdinalIgnoreCase), True).Any()]" DisplayName="If the field exists in the extraction" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <Assign DisplayName="Set validator note on the field" sap2010:WorkflowViewState.IdRef="Assign_1">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[in_ExtractionResults.Data.Handler.GetFields(Function(f) f.FieldName IsNot Nothing AndAlso f.FieldName.Trim().Equals(note.Key, StringComparison.OrdinalIgnoreCase), True).First().GetRawDataPoint().ValidatorNotes]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">["ROBOT CHECK: " &amp; note.Value]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+            </If>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <Assign sap2010:Annotation.AnnotationText="Action Center title: the invoice and every reason it is in review (cut to 250 characters; the full text is in the field notes)." DisplayName="Build task title" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[TaskTitle]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Left("REVIEW " &amp; in_InvoiceLabel.Trim() &amp; " | " &amp; String.Join(" | ", in_ReviewReasons), 250)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <duVal:CreateValidationAction x:TypeArguments="dux:DictionaryData" ActionCatalogue="[in_Config(&quot;ReviewTaskCatalog&quot;).ToString.Trim()]" ActionPriority="[in_Config(&quot;ReviewPriority&quot;).ToString.Trim()]" ActionTitle="[TaskTitle]" AutomaticExtractionResults="[in_ExtractionResults]" CreatedValidationAction="[CreatedTask]" DisplayMode="{x:Null}" EnableRTLControls="{x:Null}" FieldsValidationConfidence="{x:Null}" DisplayName="Create invoice validation task" OrchestratorBucketName="[in_Config(&quot;ReviewBucketName&quot;).ToString.Trim()]" OrchestratorFolderName="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="CreateValidationAction`1_1" />
+    <Assign DisplayName="Return task ID" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_TaskId]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(CreatedTask.ActionData IsNot Nothing AndAlso CreatedTask.ActionData.Id.HasValue, CreatedTask.ActionData.Id.Value.ToString, String.Empty)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log task created" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot; created in Action Center: &quot; &amp; TaskTitle]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <If Condition="[Not String.IsNullOrWhiteSpace(in_LocalFilePath) AndAlso File.Exists(in_LocalFilePath)]" DisplayName="If the local invoice copy exists" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <ui:Delete ContinueOnError="True" DisplayName="Delete local invoice copy" Path="[in_LocalFilePath]" sap2010:WorkflowViewState.IdRef="Delete_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <TryCatch sap2010:Annotation.AnnotationText="The job is suspended here until the reviewer completes the task. Reject in Validation Station raises DocumentRejectedByUserException with the reviewer's reason." DisplayName="Wait for the reviewer" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <duVal:WaitForValidationAction x:TypeArguments="dux:DictionaryData" CreatedValidationAction="[CreatedTask]" DisplayName="Wait for validation task and resume" ValidatedExtractionResults="[out_ValidatedResults]" sap2010:WorkflowViewState.IdRef="WaitForValidationAction`1_1" />
+          <ui:MultipleAssign DisplayName="Set decision approved" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+            <ui:MultipleAssign.AssignOperations>
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[out_Decision]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">["Approved"]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+              </scg:List>
+            </ui:MultipleAssign.AssignOperations>
+          </ui:MultipleAssign>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="uiex:DocumentRejectedByUserException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="uiex:DocumentRejectedByUserException">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="uiex:DocumentRejectedByUserException" Name="rejection" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_6">
+              <ui:MultipleAssign DisplayName="Set decision rejected" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+                <ui:MultipleAssign.AssignOperations>
+                  <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                    <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                      <ui:AssignOperation.To>
+                        <OutArgument x:TypeArguments="x:String">[out_Decision]</OutArgument>
+                      </ui:AssignOperation.To>
+                      <ui:AssignOperation.Value>
+                        <InArgument x:TypeArguments="x:String">["Rejected"]</InArgument>
+                      </ui:AssignOperation.Value>
+                    </ui:AssignOperation>
+                    <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                      <ui:AssignOperation.To>
+                        <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
+                      </ui:AssignOperation.To>
+                      <ui:AssignOperation.Value>
+                        <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(rejection.DocumentRejectionReason), String.Empty, rejection.DocumentRejectionReason.Trim())]</InArgument>
+                      </ui:AssignOperation.Value>
+                    </ui:AssignOperation>
+                  </scg:List>
+                </ui:MultipleAssign.AssignOperations>
+              </ui:MultipleAssign>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <TryCatch sap2010:Annotation.AnnotationText="The reviewer's name comes from the task in Orchestrator (needs Actions View for the robot). If it cannot be read, the decision still stands and the name is recorded as unknown." DisplayName="Read reviewer name" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get completed task from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/odata/Tasks(&quot; &amp; out_TaskId &amp; &quot;)?$expand=AssignedToUser,LastModifierUser&quot;]" Result="[TaskJson]" StatusCode="[TaskStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_1" />
+          <Assign DisplayName="Read reviewer name from task" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[out_ReviewedBy]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[If(TaskStatusCode = 200, If({"AssignedToUser.DisplayName", "AssignedToUser.UserName", "LastModifierUser.DisplayName", "LastModifierUser.UserName"}.Select(Function(path) JObject.Parse(TaskJson).SelectToken(path)).Where(Function(token) token IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(token.ToString())).Select(Function(token) token.ToString().Trim()).FirstOrDefault(), "Unknown user"), "Unknown user")]</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_8">
+              <ui:LogMessage DisplayName="Log reviewer name not read" Level="Warn" Message="[&quot;Could not read the reviewer of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+              <Assign DisplayName="Set reviewer unknown" sap2010:WorkflowViewState.IdRef="Assign_5">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">[out_ReviewedBy]</OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">["Unknown user"]</InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <If sap2010:Annotation.AnnotationText="Action Center keeps the reason typed in Report issue / Reject in the task data (data.DocumentRejectionDetails.Reason); the rejection exception from the activity can arrive without it." Condition="[out_Decision = &quot;Rejected&quot; AndAlso String.IsNullOrWhiteSpace(out_RejectionReason)]" DisplayName="If the rejection reason is still missing" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
+          <TryCatch DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="TryCatch_3">
+            <TryCatch.Try>
+              <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get task data from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/tasks/GenericTasks/GetTaskDataById?taskId=&quot; &amp; out_TaskId]" Result="[TaskDataJson]" StatusCode="[TaskDataStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_2" />
+                <Assign DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="Assign_6">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[If(TaskDataStatusCode = 200, If({"data.DocumentRejectionDetails.Reason", "Data.DocumentRejectionDetails.Reason", "data.DocumentRejectionDetails.reason", "data.documentRejectionDetails.reason"}.Select(Function(path) JObject.Parse(TaskDataJson).SelectToken(path)).Where(Function(token) token IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(token.ToString())).Select(Function(token) token.ToString().Trim()).FirstOrDefault(), String.Empty), String.Empty)]</InArgument>
+                  </Assign.Value>
+                </Assign>
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_3">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                    <ui:LogMessage DisplayName="Log rejection reason not read" Level="Warn" Message="[&quot;Could not read the rejection reason of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_4" />
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+          <If Condition="[String.IsNullOrWhiteSpace(out_RejectionReason)]" DisplayName="If the reviewer gave no reason" sap2010:WorkflowViewState.IdRef="If_4">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                <Assign DisplayName="Set no reason given" sap2010:WorkflowViewState.IdRef="Assign_7">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">["No reason given"]</InArgument>
+                  </Assign.Value>
+                </Assign>
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:LogMessage DisplayName="Log review decision" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot;: &quot; &amp; out_Decision &amp; &quot; by &quot; &amp; out_ReviewedBy &amp; If(String.IsNullOrEmpty(out_RejectionReason), String.Empty, &quot; (&quot; &amp; out_RejectionReason &amp; &quot;)&quot;)]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+  </Sequence>
+</Activity>
