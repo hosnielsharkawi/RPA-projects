@@ -17,7 +17,16 @@ The projects are categorized by complexity and technical depth:
 *Each project in this section follows modular design principles and utilizes a Config file to eliminate hard-coding.*
 
 
-### 1. Automated HR Candidate Screening System (Latest Project)
+### 1. Intelligent Invoice Processing with IXP (Latest Project)
+
+Two robots that take supplier invoices from email to a database, with a person stepping in only when an invoice needs review. It runs **24/7 on an unattended robot hosted on AWS EC2**, checking the inbox every 5 minutes. Full details: [IXP Invoice Processing](Advanced%20Projects/IXP%20Invoice%20Processing).
+
+* **Dispatcher:** Reads emails from approved senders, stores each PDF in an Orchestrator bucket under its SHA256 hash (the same file is never processed twice), and queues it.
+* **Performer (REFramework):** Extracts the invoice and its line items with a trained **IXP** model and checks quantity × rate, subtotal, tax after discount and total. It also catches unknown vendors, duplicate invoice numbers and PDFs that are not invoices.
+* **Human-in-the-loop:** Invoices with errors, or with a total above a set limit, go to **Action Center** with a note on every wrong field.
+* **Results:** Approved invoices are saved to **Data Service** with their line items. Rejected ones are logged with the reviewer's name and reason.
+
+### 2. Automated HR Candidate Screening System
 
 ## Project Overview
 This RPA solution is an intelligent automation designed to streamline the recruitment screening process. By leveraging **Google Gemini AI**, the bot evaluates candidate CVs against specific Job Descriptions, handles file organization, and manages professional communication—all while maintaining high system resilience.
@@ -57,7 +66,7 @@ The project follows a robust RPA lifecycle:
 1.  **Clone the Repository.** 
 2.  **Configure Config file.**
 
-### 2. Calculate Client Security Hash (SHA1)
+### 3. Calculate Client Security Hash (SHA1)
 
 An enterprise-grade bot designed for high-performance data processing.
 
@@ -65,7 +74,7 @@ An enterprise-grade bot designed for high-performance data processing.
 * **Technical Highlight:** Integrated **C# Coded Automation** for the SHA1 hashing process to ensure maximum execution speed.
 * **Resilience:** Full exception handling (System & Business) with detailed Excel logging and automated email alerts upon failure.
 
-### 3. Generate Yearly Report
+### 4. Generate Yearly Report
 
 A comprehensive data-aggregation bot focused on file management and system synchronization.
 
@@ -73,12 +82,6 @@ A comprehensive data-aggregation bot focused on file management and system synch
 * **Features:** Implements a "clean-up" routine to delete temporary monthly files post-upload.
 * **Flexibility:** Includes user-defined parameters for selecting specific months for download.
 
-### 4. Document Understanding (AI Center)
-
-An Intelligent Automation solution for invoice processing.
-
-* **AI Integration:** Utilizes **UiPath AI Center** with a trained model for invoice extraction.
-* **Human-in-the-loop:** Features **Action Center** integration, where the bot escalates low-confidence data to a human for validation before final Excel storage.
 
 ---
 
@@ -113,7 +116,7 @@ A demonstration of UI stability and speed.
 
 * **Primary Tool:** UiPath Studio
 * **Languages:** C#, VB.NET
-* **Concepts:** ReFramework, LINQ, AI Center, Document Understanding, Web Scraping.
+* **Concepts:** ReFramework, LINQ, Document Understanding (IXP), Action Center, Data Service, Orchestrator Queues & Buckets, Web Scraping.
 
 ---
 
