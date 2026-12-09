@@ -17,15 +17,15 @@ Two robots that take supplier invoices from email to a database. A person only s
 [Project details](Projects/IXP%20Invoice%20Processing)
 
 ### 2. HR Candidate Screening
-`UiPath` `Gemini API` `Excel`
+`UiPath` `Gemini API` `Gmail` `Excel`
 
-Scores each CV against the job description with Gemini.
+Scores each CV against the job description with Gemini and files it.
 
-- Shortlisted CVs are renamed to `Name_Phone.pdf` and moved to a Shortlisted folder. Rejected ones are deleted.
-- Every score and the reason behind it go into an Excel report.
-- If an API key expires (error 400/401), it switches to a backup key and keeps going. It also waits between requests to stay under the rate limit.
-
-Built for the Gemini API. Using another LLM means changing the HTTP request and the JSON parsing.
+- Reads every PDF in the CV folder. Scanned CVs with no text are read with OCR.
+- CVs that score at or above the threshold (75 by default) move to a Shortlisted folder as `Name_Phone.pdf`. The rest move to a Rejected folder, so nothing is deleted.
+- Each candidate gets an acceptance or rejection email. A setting decides whether it is sent right away or saved as a draft for review.
+- The Excel report lists every CV ranked by score, with the reason and what happened to it.
+- One bad CV does not stop the run. If the main API key fails, it switches to a backup key.
 
 [Project folder](Projects/HR_AssistantCheckCVs)
 
