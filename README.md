@@ -1,6 +1,6 @@
 # RPA Projects
 
-UiPath projects I built, from invoice processing with IXP to CV screening with Gemini. Settings come from a config file or Orchestrator assets, so nothing is hard-coded.
+UiPath projects I built, from invoice processing with IXP to CV screening with Gemini and leave requests through Action Center. Settings come from a config file or Orchestrator assets, so nothing is hard-coded.
 
 ## Projects
 
@@ -29,14 +29,26 @@ Scores each CV against the job description with Gemini and files it.
 
 [Project folder](Projects/HR_AssistantCheckCVs)
 
-### 3. Client Security Hash
+### 3. Time-Off Requests
+`UiPath Forms` `Assistant` `Action Center` `Orchestrator Queues` `Excel (OneDrive)`
+
+Two robots that handle leave requests from the form to the manager's decision.
+
+- **RequestForm:** the employee opens a form in UiPath Assistant that already shows their name and days left for this year and next. Requests that are invalid, longer than the limit, or more than the balance are blocked before they are sent.
+- **Pending requests count too:** days still waiting for the manager are taken off the balance, so the same days cannot be booked twice.
+- **Approval:** each request becomes an Action Center task for the manager, showing the employee's days left. The decision is saved to Excel and the employee gets an email.
+- **Result:** no manual counting of leave days, no lost requests, and a full record of every decision.
+
+[Project details](Projects/TimeOffRequests)
+
+### 4. Client Security Hash
 `UiPath` `C# coded workflow`
 
 Gets client data from the ACME System 1 portal and creates a SHA1 hash for each client. The hashing runs in a C# coded workflow for speed. Business and system errors are logged to Excel, and a failure sends an alert email.
 
 [Project folder](Projects/acmeCalculateClientSecurityHash)
 
-### 4. Yearly Vendor Report
+### 5. Yearly Vendor Report
 `UiPath` `Excel`
 
 Downloads the monthly vendor reports from ACME System 1 for the months you choose, merges them into one `CID-Yearlyreport.xlsx`, uploads it back, and deletes the monthly files.
