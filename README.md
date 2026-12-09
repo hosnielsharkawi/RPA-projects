@@ -19,7 +19,7 @@ The projects are categorized by complexity and technical depth:
 
 ### 1. Intelligent Invoice Processing with IXP (Latest Project)
 
-Two robots that take supplier invoices from email to a database, with a person stepping in only when an invoice needs review. It runs **24/7 on an unattended robot hosted on AWS EC2**, checking the inbox every 5 minutes. Full details: [IXP Invoice Processing](Advanced%20Projects/IXP%20Invoice%20Processing).
+Two robots that take supplier invoices from email to a database, with a person stepping in only when an invoice needs review. Both processes run on an **unattended robot hosted on AWS EC2**. The Dispatcher checks the inbox every 30 minutes during business hours. Full details: [IXP Invoice Processing](Advanced%20Projects/IXP%20Invoice%20Processing).
 
 * **Dispatcher:** Reads emails from approved senders, stores each PDF in an Orchestrator bucket under its SHA256 hash (the same file is never processed twice), and queues it.
 * **Performer (REFramework):** Extracts the invoice and its line items with a trained **IXP** model and checks quantity × rate, subtotal, tax after discount and total. It also catches unknown vendors, duplicate invoice numbers and PDFs that are not invoices.

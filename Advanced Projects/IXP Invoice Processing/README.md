@@ -2,7 +2,7 @@
 
 Vendors send invoices as PDF attachments. Before this project, someone had to open each one, type it into the system, check the math, and look for duplicates. Now two robots do the work. A person only steps in when an invoice is wrong or very large.
 
-**Runs 24/7 in the cloud:** both processes run on an unattended robot hosted on an **AWS EC2** server. The Dispatcher checks the inbox every 5 minutes, so an invoice is processed a few minutes after it arrives, day or night, with no one logged in.
+**Runs in the cloud:** both processes run on an unattended robot hosted on an **AWS EC2** server that is up 24/7, with no one logged in. A time trigger runs the Dispatcher every 30 minutes during business hours (Sunday to Thursday, 9 AM to 5 PM, Egypt time). Emails that arrive outside those hours are picked up at the first run of the next working day.
 
 **Stack:** UiPath REFramework, Unattended Robot on AWS EC2, Document Understanding (IXP), Orchestrator (Queues, Storage Buckets, Assets), Action Center, Data Service, Integration Service (Gmail IMAP)
 
@@ -35,9 +35,11 @@ flowchart LR
 ```
 
 ### Dispatcher (`Dispatcher/`)
-1. Reads the approved senders from an Orchestrator asset and fetches only emails that have attachments.
-2. Keeps PDFs under the size limit, uploads each one to the storage bucket, then adds a queue item.
+1. Reads the approved senders from an Orchestrator asset. `BuildEmailSearchFilter.xaml` turns them into one IMAP search, so only emails from those senders that have attachments are fetched.
+2. `ProcessEmails.xaml` handles each email on its own. It keeps PDFs under the size limit, and `UploadEmailToStorageBucket.xaml` uploads each one to the storage bucket and then adds a queue item.
 3. Moves the email to a "processed" folder.
+
+One bad email does not stop the run. Its error is logged, and the email either stays in the Inbox for the next run or moves to a failed folder if one is set. Only Orchestrator errors, such as a missing queue or no permission, stop the run, so no email is lost.
 
 ### Performer (`Performer/`, REFramework)
 For each queue item, the Performer:
@@ -63,3 +65,4 @@ The temp file is deleted whether the item succeeds or fails. Business errors (no
 3. Deploy your own IXP project and point `ExtractInvoiceData.xaml` to it.
 4. Connect a Gmail account in Integration Service and select it in the Dispatcher.
 5. Update the config files with your names, then publish both processes.
+6. Add a time trigger for the Dispatcher with your business hours, for example `0 0/30 9-16 ? * SUN-THU *` (every 30 minutes, Sunday to Thursday, 9:00 to 16:30).
