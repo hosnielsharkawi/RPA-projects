@@ -1,0 +1,358 @@
+﻿{
+  "Metadata": {
+    "Id": "d3483bb0-2e5e-4f8f-9627-2e5e27174c1c",
+    "Kind": "FormIo"
+  },
+  "DesignProperties": {
+    "Title": "UserSubmission",
+    "Theme": "Default",
+    "ShowInTaskbar": true,
+    "ShowMargin": true,
+    "CustomStyle": ".form-section {\r\n  border: 1px solid #d0d5dd;\r\n  border-radius: 10px;\r\n  overflow: hidden;\r\n  margin-bottom: 24px;\r\n  box-shadow: 0 1px 3px rgba(0,0,0,0.08);\r\n}\r\n\r\n.form-section .card-header {\r\n  background-color: #0d6efd;\r\n  color: #ffffff;\r\n  font-weight: 600;\r\n  padding: 10px 20px;\r\n  border: none;\r\n}\r\n\r\n.form-section .card-body {\r\n  background-color: #ffffff;\r\n  padding: 8px;\r\n}\r\n.form-section .form-control {\r\n  border-radius: 6px;\r\n}\r\n\r\n.form-section .choices__inner {\r\n  border-radius: 6px;\r\n}\r\n.submit-btn {\r\n  border: none;\r\n  border-radius: 6px;\r\n  padding: 10px 20px;\r\n  font-weight: 600;\r\n  transition: all 0.2s ease;\r\n}\r\n\r\n.submit-btn:hover {\r\n  \r\n  transform: translateY(-1px);\r\n}\r\n\r\n.submit-btn:disabled {\r\n  background-color: #adb5bd;\r\n  cursor: not-allowed;\r\n}\r\n"
+  },
+  "Data": {
+    "components": [
+      {
+        "tag": "h2",
+        "content": "BOOK TIME OFF",
+        "key": "unuseLabel",
+        "input": false,
+        "tableView": false,
+        "label": "Label",
+        "type": "label"
+      },
+      {
+        "title": "Employee Information",
+        "theme": "info",
+        "customClass": "form-section",
+        "collapsible": true,
+        "key": "unusePanel",
+        "type": "panel",
+        "label": "Panel",
+        "collapsed": true,
+        "input": false,
+        "tableView": false,
+        "components": [
+          {
+            "label": "Email",
+            "disabled": true,
+            "tableView": true,
+            "key": "email",
+            "type": "email",
+            "input": true
+          },
+          {
+            "label": "Employee Name",
+            "disabled": true,
+            "tableView": true,
+            "key": "user",
+            "type": "textfield",
+            "input": true
+          },
+          {
+            "label": "Request Date",
+            "disabled": true,
+            "tableView": true,
+            "key": "date",
+            "type": "textfield",
+            "input": true
+          },
+          {
+            "label": "Days Left (this year)",
+            "tooltip": "Your annual leave remaining.",
+            "disabled": true,
+            "tableView": true,
+            "key": "leaveBalance",
+            "type": "textfield",
+            "input": true
+          },
+          {
+            "label": "Days Left (next year)",
+            "key": "leaveBalanceNextYear",
+            "type": "textfield",
+            "disabled": true,
+            "input": true,
+            "tableView": true
+          },
+          {
+            "label": "Max Days",
+            "key": "maxDays",
+            "type": "hidden",
+            "input": true,
+            "tableView": false
+          },
+          {
+            "label": "Current Year",
+            "key": "currentYear",
+            "type": "hidden",
+            "input": true,
+            "tableView": false
+          }
+        ]
+      },
+      {
+        "title": "Time Off Details",
+        "theme": "primary",
+        "customClass": "form-section",
+        "collapsible": true,
+        "key": "unusePanel",
+        "type": "panel",
+        "label": "Panel",
+        "collapsed": false,
+        "input": false,
+        "tableView": false,
+        "components": [
+          {
+            "columns": [
+              {
+                "components": [
+                  {
+                    "label": "Department",
+                    "widget": "choicesjs",
+                    "customClass": "department",
+                    "uniqueOptions": true,
+                    "tableView": true,
+                    "data": {
+                      "values": [
+                        {
+                          "label": "IT",
+                          "value": "it"
+                        },
+                        {
+                          "label": "Sales",
+                          "value": "sales"
+                        },
+                        {
+                          "label": "HR",
+                          "value": "hr"
+                        }
+                      ]
+                    },
+                    "validate": {
+                      "required": true
+                    },
+                    "key": "department",
+                    "type": "select",
+                    "input": true
+                  }
+                ],
+                "width": 6,
+                "offset": 0,
+                "push": 0,
+                "pull": 0,
+                "size": "md",
+                "currentWidth": 6
+              },
+              {
+                "components": [
+                  {
+                    "label": "LeaveType",
+                    "widget": "choicesjs",
+                    "uniqueOptions": true,
+                    "tableView": true,
+                    "data": {
+                      "values": [
+                        {
+                          "label": "Annual",
+                          "value": "annual"
+                        },
+                        {
+                          "label": "Sick",
+                          "value": "sick"
+                        },
+                        {
+                          "label": "Casual",
+                          "value": "casual"
+                        },
+                        {
+                          "label": "Unpaid",
+                          "value": "unpaid"
+                        },
+                        {
+                          "label": "Emergency",
+                          "value": "emergency"
+                        }
+                      ]
+                    },
+                    "validate": {
+                      "required": true
+                    },
+                    "key": "leaveType",
+                    "type": "select",
+                    "input": true
+                  }
+                ],
+                "width": 6,
+                "offset": 0,
+                "push": 0,
+                "pull": 0,
+                "size": "md",
+                "currentWidth": 6
+              },
+              {
+                "components": [
+                  {
+                    "label": "Start Date",
+                    "allowInput": false,
+                    "format": "dd-MM-yyyy",
+                    "description": "The start date must not be more than 30 days ahead.",
+                    "tableView": false,
+                    "datePicker": {
+                      "disableFunction": "date.getDay() === 5 || date.getDay() === 6;",
+                      "disableWeekends": false,
+                      "disableWeekdays": false,
+                      "minDate": "moment().startOf('day')",
+                      "maxDate": "moment().add(30,'days').startOf('day')"
+                    },
+                    "enableTime": false,
+                    "timePicker": {
+                      "showMeridian": false
+                    },
+                    "validate": {
+                      "required": true
+                    },
+                    "enableMinDateInput": true,
+                    "enableMaxDateInput": true,
+                    "key": "startDate",
+                    "type": "datetime",
+                    "input": true,
+                    "widget": {
+                      "type": "calendar",
+                      "displayInTimezone": "viewer",
+                      "locale": "en",
+                      "useLocaleSettings": false,
+                      "allowInput": false,
+                      "mode": "single",
+                      "enableTime": false,
+                      "noCalendar": false,
+                      "format": "dd-MM-yyyy",
+                      "hourIncrement": 1,
+                      "minuteIncrement": 1,
+                      "time_24hr": true,
+                      "minDate": "moment().startOf('day')",
+                      "disableWeekends": false,
+                      "disableWeekdays": false,
+                      "disableFunction": "date.getDay() === 5 || date.getDay() === 6;",
+                      "maxDate": "moment().add(30,'days').startOf('day')"
+                    }
+                  }
+                ],
+                "size": "md",
+                "width": 6,
+                "offset": 0,
+                "push": 0,
+                "pull": 0,
+                "currentWidth": 6
+              },
+              {
+                "components": [
+                  {
+                    "label": "End Date",
+                    "allowInput": false,
+                    "format": "dd-MM-yyyy",
+                    "description": "The end date must not be more than 90 days ahead.",
+                    "tooltip": "The end date is included in the time-off period.",
+                    "tableView": false,
+                    "datePicker": {
+                      "disableFunction": "disabled = date.getDay() === 5 || date.getDay() === 6;",
+                      "disableWeekends": false,
+                      "disableWeekdays": false,
+                      "minDate": "moment().startOf('day')",
+                      "maxDate": "moment().add(90,'days').startOf('day')"
+                    },
+                    "enableTime": false,
+                    "timePicker": {
+                      "showMeridian": false
+                    },
+                    "validate": {
+                      "required": true,
+                      "custom": "var maxDays = Number(data.maxDays) || 90; var thisYear = Number(data.currentYear) || new Date().getFullYear(); var startYear = data.startDate ? moment(data.startDate).year() : thisYear; var balance = startYear === thisYear ? Number(data.leaveBalance) || 0 : Number(data.leaveBalanceNextYear) || 0; if (!data.startDate || !data.endDate) { valid = true; } else if (startYear !== thisYear && startYear !== thisYear + 1) { valid = 'Requests can only start in ' + thisYear + ' or ' + (thisYear + 1) + '.'; } else if (moment(data.endDate).isBefore(moment(data.startDate), 'day')) { valid = 'The end date must be on or after the start date.'; } else if (moment(data.endDate).diff(moment(data.startDate), 'days') + 1 > maxDays) { valid = 'One request can cover at most ' + maxDays + ' days.'; } else if (Number(data.daysCount) <= 0) { valid = 'The dates you picked are only weekend days.'; } else if (Number(data.daysCount) > balance) { valid = 'You asked for ' + data.daysCount + ' day(s) but only have ' + balance + ' left for ' + startYear + '.'; } else { valid = true; }"
+                    },
+                    "enableMinDateInput": true,
+                    "enableMaxDateInput": true,
+                    "key": "endDate",
+                    "type": "datetime",
+                    "redrawOn": "startDate",
+                    "input": true,
+                    "widget": {
+                      "type": "calendar",
+                      "displayInTimezone": "viewer",
+                      "locale": "en",
+                      "useLocaleSettings": false,
+                      "allowInput": false,
+                      "mode": "single",
+                      "enableTime": false,
+                      "noCalendar": false,
+                      "format": "dd-MM-yyyy",
+                      "hourIncrement": 1,
+                      "minuteIncrement": 1,
+                      "time_24hr": true,
+                      "minDate": "moment().startOf('day')",
+                      "disableWeekends": false,
+                      "disableWeekdays": false,
+                      "disableFunction": "disabled = date.getDay() === 5 || date.getDay() === 6;",
+                      "maxDate": "moment().add(90,'days').startOf('day')"
+                    },
+                    "keyModified": true
+                  }
+                ],
+                "size": "md",
+                "width": 6,
+                "offset": 0,
+                "push": 0,
+                "pull": 0,
+                "currentWidth": 6
+              }
+            ],
+            "key": "columns",
+            "type": "columns",
+            "input": false,
+            "tableView": false,
+            "label": "Columns"
+          },
+          {
+            "label": "Days Count",
+            "tooltip": "The day count excludes weekends.",
+            "disabled": true,
+            "tableView": false,
+            "delimiter": false,
+            "requireDecimal": false,
+            "truncateMultipleSpaces": false,
+            "key": "daysCount",
+            "type": "number",
+            "input": true,
+            "calculateValue": "var start = moment(data.startDate); var end = moment(data.endDate); var count = 0; var current = start.clone(); while (current.isSameOrBefore(end, 'day')) { var day = current.day(); if (day !== 5 && day !== 6) { count++; } current.add(1, 'days'); } value = count;",
+            "keyModified": true
+          },
+          {
+            "label": "Reason",
+            "tableView": true,
+            "validate": {
+              "required": true,
+              "minLength": 10,
+              "maxLength": 150
+            },
+            "key": "reason",
+            "customConditional": "show = data.leaveType === 'sick' || data.leaveType === 'emergency';",
+            "type": "textarea",
+            "input": true
+          }
+        ]
+      },
+      {
+        "label": "Submit",
+        "showValidations": false,
+        "size": "lg",
+        "block": true,
+        "rightIcon": "fa fa-paper-plane",
+        "customClass": "submit-btn",
+        "disableOnInvalid": true,
+        "tableView": false,
+        "key": "submit",
+        "type": "button",
+        "saveOnEnter": false,
+        "input": true
+      }
+    ]
+  }
+}

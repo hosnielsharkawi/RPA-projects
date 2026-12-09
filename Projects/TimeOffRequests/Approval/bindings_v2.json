@@ -1,0 +1,93 @@
+{
+  "version": "2.0",
+  "resources": [
+    {
+      "activityDisplayName": "Record decision in TimeOffRequests sheet",
+      "activityId": "WriteRowConnections_1",
+      "resource": "Connection",
+      "key": "94932b50-3b87-4e10-a275-2857f91f8600",
+      "id": "Connection94932b50-3b87-4e10-a275-2857f91f860094932b50-3b87-4e10-a275-2857f91f8600False",
+      "value": {
+        "ConnectionId": {
+          "defaultValue": "94932b50-3b87-4e10-a275-2857f91f8600",
+          "isExpression": false,
+          "displayName": "Connection",
+          "description": "The connection to be used"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.2",
+        "Connector": "uipath-microsoft-onedrive",
+        "UseConnectionService": "True"
+      }
+    },
+    {
+      "activityDisplayName": "Record decision in TimeOffRequests sheet",
+      "activityId": "WriteRowConnections_1",
+      "resource": "Property",
+      "key": "94932b50-3b87-4e10-a275-2857f91f8600.Record decision in TimeOffRequests sheet",
+      "id": "Property94932b50-3b87-4e10-a275-2857f91f8600.Record decision in TimeOffRequests sheetLeaveBalance.xlsxFalse0000000000000000!109False0000000000000000False",
+      "value": {
+        "FullName": {
+          "defaultValue": "LeaveBalance.xlsx",
+          "isExpression": false,
+          "displayName": "Workbook",
+          "description": "Select the workbook to read from or use a variable and define a workbook template with the range columns. With a template, the activity can generate the ranges and the columns"
+        },
+        "ID": {
+          "defaultValue": "0000000000000000!109",
+          "isExpression": false,
+          "displayName": "Excel Workbook",
+          "description": "The Excel Workbook file to use"
+        },
+        "ParentDriveID": {
+          "defaultValue": "0000000000000000",
+          "isExpression": false,
+          "displayName": "Drive",
+          "description": "The drive (OneDrive/SharePoint) of Excel Workbook"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.1",
+        "ActivityName": "Record decision in TimeOffRequests sheet",
+        "ObjectName": "CuratedFile",
+        "DisplayLabel": "FullName",
+        "ParentResourceKey": "Connection.94932b50-3b87-4e10-a275-2857f91f8600"
+      }
+    },
+    {
+      "activityDisplayName": "Write Row",
+      "activityId": "WriteRowConnections_1",
+      "resource": "Property",
+      "key": "94932b50-3b87-4e10-a275-2857f91f8600.Write Row",
+      "id": "Property94932b50-3b87-4e10-a275-2857f91f8600.Write RowLeaveBalance.xlsxFalse0000000000000000!109False0000000000000000False",
+      "value": {
+        "FullName": {
+          "defaultValue": "LeaveBalance.xlsx",
+          "isExpression": false,
+          "displayName": "Workbook",
+          "description": "Select the workbook to read from or use a variable and define a workbook template with the range columns. With a template, the activity can generate the ranges and the columns"
+        },
+        "ID": {
+          "defaultValue": "0000000000000000!109",
+          "isExpression": false,
+          "displayName": "Excel Workbook",
+          "description": "The Excel Workbook file to use"
+        },
+        "ParentDriveID": {
+          "defaultValue": "0000000000000000",
+          "isExpression": false,
+          "displayName": "Drive",
+          "description": "The drive (OneDrive/SharePoint) of Excel Workbook"
+        }
+      },
+      "metadata": {
+        "BindingsVersion": "2.1",
+        "ActivityName": "Write Row",
+        "ObjectName": "CuratedFile",
+        "DisplayLabel": "FullName",
+        "ParentResourceKey": "Connection.94932b50-3b87-4e10-a275-2857f91f8600"
+      }
+    }
+  ]
+}

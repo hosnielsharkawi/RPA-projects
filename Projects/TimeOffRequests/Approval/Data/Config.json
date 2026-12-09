@@ -1,0 +1,19 @@
+{
+  "Settings": {
+    "OrchestratorFolder": "Development",
+    "QueueName": "timeOffQueue",
+    "ApproverEmailAsset": "TimeOffApproverEmail",
+    "TaskCatalog": "TimeOffApprovals",
+    "TaskTitle": "Time-Off Approval",
+    "HighPriorityLeaveTypes": "sick,emergency",
+    "EmailTemplatePath": "Data\\EmailTemplate.html",
+    "EmailSubject": "Your time-off request",
+    "ApprovedColor": "#16a34a",
+    "RejectedColor": "#dc2626",
+    "SmtpServer": "smtp.gmail.com",
+    "SmtpPort": 587,
+    "SenderEmail": "sender@example.com",
+    "SenderName": "Time Off System",
+    "SenderPasswordAsset": "gmailPassword"
+  }
+}

@@ -1,0 +1,622 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="Main_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umaee="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafe="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafm="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Models;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umas="clr-namespace:UiPath.MicrosoftOffice365.Activities.Sharepoint;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umem="clr-namespace:UiPath.MicrosoftOffice365.Excel.Models;assembly=UiPath.MicrosoftOffice365" xmlns:upaf="clr-namespace:UiPath.Persistence.Activities.FormTask;assembly=UiPath.Persistence.Activities" xmlns:upat="clr-namespace:UiPath.Persistence.Activities.Tasks;assembly=UiPath.Persistence.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>UiPath.Persistence.Activities.Model.TaskTimer</x:String>
+      <x:String>UiPath.Persistence.Activities.Tasks</x:String>
+      <x:String>UiPath.Persistence.Activities.Model.Task</x:String>
+      <x:String>UiPath.Persistence.Activities.FormTask</x:String>
+      <x:String>UiPath.Persistence.Activities.BaseTask</x:String>
+      <x:String>UiPath.Persistence.Activities</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Numerics</x:String>
+      <x:String>UiPath.Persistence.Activities.Model</x:String>
+      <x:String>System.Security</x:String>
+      <x:String>UiPath.Mail</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Mail.Enums</x:String>
+      <x:String>UiPath.Shared.Activities.Utils</x:String>
+      <x:String>UiPath.Mail.Activities.Enums</x:String>
+      <x:String>UiPath.Mail.SMTP.Activities</x:String>
+      <x:String>UiPath.Shared.Activities</x:String>
+      <x:String>UiPath.Mail.Activities</x:String>
+      <x:String>UiPath.Mail.Activities.Business.HtmlEditor</x:String>
+      <x:String>UiPath.Mail.Activities.Business</x:String>
+      <x:String>UiPath.GSuite.Activities.Gmail.Enums</x:String>
+      <x:String>UiPath.GSuite.Activities</x:String>
+      <x:String>UiPath.Shared.Activities.ConnectionService.Contracts</x:String>
+      <x:String>UiPath</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Xml.Serialization</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Excel.Enums</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Excel.Contracts</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Models</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Files.Models</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Enums</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Excel</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Contracts</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Contracts</x:String>
+      <x:String>UiPath.MicrosoftOffice365.Activities</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Forms</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>PresentationCore</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.CodeDom</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Linq.Async</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.Memory.Data</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Private.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.Runtime.InteropServices</AssemblyReference>
+      <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.GSuite.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Mail</AssemblyReference>
+      <AssemblyReference>UiPath.Mail.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Mail.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.Persistence.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities.Api</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+      <AssemblyReference>Studio.Generated.TypedDataTable1</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>UiPath.MicrosoftOffice365.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.MicrosoftOffice365</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Started by the queue trigger, one time-off request per job.&#xA;1. Reads the request from the queue item and sends it to the approver (Orchestrator asset) as an Action Center task; the job is suspended until the manager decides.&#xA;2. Records the decision in the TimeOffRequests sheet (dates written as yyyy-MM-dd, which Excel always reads correctly) and closes the queue item.&#xA;3. Emails the employee. An email failure is logged but does not reopen the request.&#xA;Errors: a business problem fails the item without retry; a technical problem fails it as a system error (queue retry) and the job shows as Faulted." DisplayName="Time-Off Approval" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="Config" />
+      <Variable x:TypeArguments="ui:QueueItem" Name="TransactionItem" />
+    </Sequence.Variables>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ReadConfig - Invoke Workflow File (Workflows\ReadConfig.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Workflows\ReadConfig.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="out_Config">[Config]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+<ui:GetQueueItem ContinueOnError="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get the next time-off request" FilterStrategy="StartsWith" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" sap2010:WorkflowViewState.IdRef="GetQueueItem_2" QueueType="[Convert.ToString(Config(&quot;QueueName&quot;))]" TransactionItem="[TransactionItem]">
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsPinned">True</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </ui:GetQueueItem>
+    <If Condition="[TransactionItem Is Nothing]" DisplayName="If there is no request to handle" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:LogMessage DisplayName="Log no request" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;No time-off request waiting in the queue.&quot;]" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Sequence.Variables>
+            <Variable x:TypeArguments="x:String" Name="strName" />
+            <Variable x:TypeArguments="x:String" Name="strEmail" />
+            <Variable x:TypeArguments="x:String" Name="strDepartment" />
+            <Variable x:TypeArguments="x:String" Name="strLeaveType" />
+            <Variable x:TypeArguments="x:String" Name="strDaysCount" />
+            <Variable x:TypeArguments="x:String" Name="strRequestedDate" />
+            <Variable x:TypeArguments="x:String" Name="strReason" />
+            <Variable x:TypeArguments="x:String" Name="strRemainingBalance" />
+            <Variable x:TypeArguments="s:DateTime" Name="parsedStartDate" />
+            <Variable x:TypeArguments="s:DateTime" Name="parsedEndDate" />
+            <Variable x:TypeArguments="x:Object" Name="objApproverAsset" />
+            <Variable x:TypeArguments="x:String" Name="strApproverEmail" />
+            <Variable x:TypeArguments="upaf:FormTaskData" Name="TaskObject" />
+            <Variable x:TypeArguments="x:String" Name="TaskAction" />
+            <Variable x:TypeArguments="x:String" Name="strComment" />
+            <Variable x:TypeArguments="x:String" Name="strHtmlBody" />
+          </Sequence.Variables>
+          <TryCatch DisplayName="Try handling the request" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+            <TryCatch.Try>
+              <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <ui:MultipleAssign DisplayName="Read the request from the queue item" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+                  <ui:MultipleAssign.AssignOperations>
+                    <scg:List x:TypeArguments="ui:AssignOperation" Capacity="12">
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strName]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(If(TransactionItem.SpecificContent.ContainsKey("EmpName") AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(TransactionItem.SpecificContent("EmpName"))), Convert.ToString(TransactionItem.SpecificContent("EmpName")), If(TransactionItem.SpecificContent.ContainsKey("EmpDomainName"), Convert.ToString(TransactionItem.SpecificContent("EmpDomainName")), "Unknown employee")).Trim())]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strEmail]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Convert.ToString(TransactionItem.SpecificContent("EmpEmail")).Trim()]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strDepartment]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Convert.ToString(TransactionItem.SpecificContent("Department")).Trim())]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strLeaveType]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Convert.ToString(TransactionItem.SpecificContent("LeaveType")).Trim())]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strDaysCount]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Convert.ToString(TransactionItem.SpecificContent("TimeOffCountDays")).Trim()]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strRequestedDate]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[Convert.ToString(TransactionItem.SpecificContent("RequestDate")).Trim()]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_7">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strReason]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[If(TransactionItem.SpecificContent.ContainsKey("Reason") AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(TransactionItem.SpecificContent("Reason"))), Convert.ToString(TransactionItem.SpecificContent("Reason")).Trim(), "No reason provided")]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_8">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="x:String">[strRemainingBalance]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="x:String">[If(TransactionItem.SpecificContent.ContainsKey("RemainingBalance"), Convert.ToString(TransactionItem.SpecificContent("RemainingBalance")), "not provided")]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_9">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="s:DateTime">[parsedStartDate]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(Convert.ToString(TransactionItem.SpecificContent("StartDate")).Trim(), "dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_10">
+                        <ui:AssignOperation.To>
+                          <OutArgument x:TypeArguments="s:DateTime">[parsedEndDate]</OutArgument>
+                        </ui:AssignOperation.To>
+                        <ui:AssignOperation.Value>
+                          <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(Convert.ToString(TransactionItem.SpecificContent("EndDate")).Trim(), "dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture)]</InArgument>
+                        </ui:AssignOperation.Value>
+                      </ui:AssignOperation>
+                    </scg:List>
+                  </ui:MultipleAssign.AssignOperations>
+                </ui:MultipleAssign>
+                <If Condition="[String.IsNullOrEmpty(strEmail) OrElse Not IsNumeric(strDaysCount)]" DisplayName="If the request is incomplete" sap2010:WorkflowViewState.IdRef="If_2">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                      <Throw DisplayName="Throw incomplete request" Exception="[New BusinessRuleException(&quot;The request has no employee email or no valid day count; it cannot be sent for approval.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <ui:GetRobotAsset AssetName="[Convert.ToString(Config(&quot;ApproverEmailAsset&quot;))]" TimeoutMS="{x:Null}" CacheStrategy="None" DisplayName="Get approver email asset" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
+                  <ui:GetRobotAsset.Value>
+                    <OutArgument x:TypeArguments="x:Object">[objApproverAsset]</OutArgument>
+                  </ui:GetRobotAsset.Value>
+                </ui:GetRobotAsset>
+                <Assign DisplayName="Read approver email" sap2010:WorkflowViewState.IdRef="Assign_1">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[strApproverEmail]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[Convert.ToString(objApproverAsset).Trim()]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <If Condition="[String.IsNullOrEmpty(strApproverEmail)]" DisplayName="If the approver asset is empty" sap2010:WorkflowViewState.IdRef="If_3">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                      <Throw DisplayName="Throw approver missing" Exception="[New InvalidOperationException(&quot;The approver asset '&quot; &amp; Convert.ToString(Config(&quot;ApproverEmailAsset&quot;)) &amp; &quot;' is empty.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <ui:LogMessage DisplayName="Log sending to approver" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Sending &quot; &amp; strName &amp; &quot;'s request (&quot; &amp; strLeaveType &amp; &quot;, &quot; &amp; strDaysCount &amp; &quot; day(s)) to &quot; &amp; strApproverEmail]" />
+<upaf:CreateFormTask AutoCompleteOutcome="{x:Null}" BucketFolderPath="{x:Null}" BucketName="{x:Null}" BulkFormLayout="{x:Null}" DynamicFormPath="{x:Null}" ExternalTag="{x:Null}" Group="{x:Null}" Labels="{x:Null}" ReassignGroup="{x:Null}" ReassignUser="{x:Null}" TimeoutMs="{x:Null}" TimerDuration="{x:Null}" BulkFormLayoutGuid="f1215e1c-7ae9-4cda-8310-16add4087c7e" DisplayName="Send request to approver in Action Center" EnableBulkEdit="False" EnableDynamicForms="False" EnableV2="True" EndCriteria="TaskCompleted" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" FormLayout="%[{&quot;title&quot;:&quot;Employee Info&quot;,&quot;theme&quot;:&quot;info&quot;,&quot;collapsible&quot;:true,&quot;key&quot;:&quot;employeeInfo&quot;,&quot;type&quot;:&quot;panel&quot;,&quot;label&quot;:&quot;Employee Info&quot;,&quot;input&quot;:false,&quot;tableView&quot;:false,&quot;components&quot;:[{&quot;label&quot;:&quot;Name&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;EmployeeName&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true},{&quot;label&quot;:&quot;Email&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;EmployeeEmail&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true},{&quot;label&quot;:&quot;Request Date&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;RequestDate&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true}],&quot;collapsed&quot;:true},{&quot;title&quot;:&quot;Time off details&quot;,&quot;theme&quot;:&quot;primary&quot;,&quot;collapsible&quot;:true,&quot;key&quot;:&quot;timeOffDetails&quot;,&quot;type&quot;:&quot;panel&quot;,&quot;label&quot;:&quot;Time off details&quot;,&quot;input&quot;:false,&quot;tableView&quot;:false,&quot;components&quot;:[{&quot;columns&quot;:[{&quot;components&quot;:[{&quot;label&quot;:&quot;Department&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;Department&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true,&quot;hideOnChildrenHidden&quot;:false}],&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0,&quot;size&quot;:&quot;md&quot;},{&quot;components&quot;:[{&quot;label&quot;:&quot;Leave Type&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;LeaveType&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true,&quot;hideOnChildrenHidden&quot;:false}],&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0,&quot;size&quot;:&quot;md&quot;},{&quot;components&quot;:[{&quot;label&quot;:&quot;Start Date&quot;,&quot;format&quot;:&quot;yyyy-MM-dd&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:false,&quot;enableMinDateInput&quot;:false,&quot;datePicker&quot;:{&quot;disableWeekends&quot;:false,&quot;disableWeekdays&quot;:false},&quot;enableMaxDateInput&quot;:false,&quot;enableTime&quot;:false,&quot;timePicker&quot;:{&quot;showMeridian&quot;:false},&quot;key&quot;:&quot;StartDate&quot;,&quot;type&quot;:&quot;datetime&quot;,&quot;input&quot;:true,&quot;widget&quot;:{&quot;type&quot;:&quot;calendar&quot;,&quot;displayInTimezone&quot;:&quot;viewer&quot;,&quot;locale&quot;:&quot;en&quot;,&quot;useLocaleSettings&quot;:false,&quot;allowInput&quot;:true,&quot;mode&quot;:&quot;single&quot;,&quot;enableTime&quot;:false,&quot;noCalendar&quot;:false,&quot;format&quot;:&quot;yyyy-MM-dd&quot;,&quot;hourIncrement&quot;:1,&quot;minuteIncrement&quot;:1,&quot;time_24hr&quot;:true,&quot;minDate&quot;:null,&quot;disableWeekends&quot;:false,&quot;disableWeekdays&quot;:false,&quot;maxDate&quot;:null},&quot;hideOnChildrenHidden&quot;:false}],&quot;size&quot;:&quot;md&quot;,&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0},{&quot;components&quot;:[{&quot;label&quot;:&quot;End Date&quot;,&quot;format&quot;:&quot;yyyy-MM-dd&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:false,&quot;enableMinDateInput&quot;:false,&quot;datePicker&quot;:{&quot;disableWeekends&quot;:false,&quot;disableWeekdays&quot;:false},&quot;enableMaxDateInput&quot;:false,&quot;enableTime&quot;:false,&quot;timePicker&quot;:{&quot;showMeridian&quot;:false},&quot;key&quot;:&quot;EndDate&quot;,&quot;type&quot;:&quot;datetime&quot;,&quot;input&quot;:true,&quot;widget&quot;:{&quot;type&quot;:&quot;calendar&quot;,&quot;displayInTimezone&quot;:&quot;viewer&quot;,&quot;locale&quot;:&quot;en&quot;,&quot;useLocaleSettings&quot;:false,&quot;allowInput&quot;:true,&quot;mode&quot;:&quot;single&quot;,&quot;enableTime&quot;:false,&quot;noCalendar&quot;:false,&quot;format&quot;:&quot;yyyy-MM-dd&quot;,&quot;hourIncrement&quot;:1,&quot;minuteIncrement&quot;:1,&quot;time_24hr&quot;:true,&quot;minDate&quot;:null,&quot;disableWeekends&quot;:false,&quot;disableWeekdays&quot;:false,&quot;maxDate&quot;:null},&quot;hideOnChildrenHidden&quot;:false}],&quot;size&quot;:&quot;md&quot;,&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0},{&quot;components&quot;:[{&quot;label&quot;:&quot;Days Count&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:false,&quot;delimiter&quot;:false,&quot;requireDecimal&quot;:false,&quot;key&quot;:&quot;DaysCount&quot;,&quot;type&quot;:&quot;number&quot;,&quot;input&quot;:true,&quot;hideOnChildrenHidden&quot;:false}],&quot;size&quot;:&quot;md&quot;,&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0},{&quot;components&quot;:[{&quot;label&quot;:&quot;Days Left (before this request)&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;DaysLeft&quot;,&quot;type&quot;:&quot;textfield&quot;,&quot;input&quot;:true,&quot;hideOnChildrenHidden&quot;:false}],&quot;size&quot;:&quot;md&quot;,&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0},{&quot;components&quot;:[{&quot;label&quot;:&quot;Reason&quot;,&quot;disabled&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;Reason&quot;,&quot;type&quot;:&quot;textarea&quot;,&quot;input&quot;:true,&quot;hideOnChildrenHidden&quot;:false}],&quot;size&quot;:&quot;md&quot;,&quot;width&quot;:6,&quot;offset&quot;:0,&quot;push&quot;:0,&quot;pull&quot;:0}],&quot;key&quot;:&quot;columns&quot;,&quot;type&quot;:&quot;columns&quot;,&quot;input&quot;:false,&quot;tableView&quot;:false,&quot;label&quot;:&quot;Columns&quot;}],&quot;collapsed&quot;:false},{&quot;label&quot;:&quot;Comment&quot;,&quot;tableView&quot;:true,&quot;validate&quot;:{&quot;maxLength&quot;:150},&quot;key&quot;:&quot;Comment&quot;,&quot;type&quot;:&quot;textarea&quot;,&quot;input&quot;:true},{&quot;columns&quot;:[{&quot;components&quot;:[{&quot;label&quot;:&quot;Approve&quot;,&quot;theme&quot;:&quot;success&quot;,&quot;rightIcon&quot;:&quot;fa fa-check&quot;,&quot;disableOnInvalid&quot;:true,&quot;tableView&quot;:true,&quot;key&quot;:&quot;approved&quot;,&quot;custom&quot;:&quot;instance.emit(&#x27;executeDoBlock&#x27;, instance.component);&quot;,&quot;type&quot;:&quot;button&quot;,&quot;input&quot;:true,&quot;alwaysEnabled&quot;:false,&quot;hideOnChildrenHidden&quot;:false,&quot;isResetData&quot;:false}],&quot;width&quot;:6,&quot;size&quot;:&quot;md&quot;,&quot;offset&quot;:0,&quot;pull&quot;:0,&quot;push&quot;:0},{&quot;components&quot;:[{&quot;label&quot;:&quot;Reject&quot;,&quot;theme&quot;:&quot;danger&quot;,&quot;rightIcon&quot;:&quot;fa fa-times&quot;,&quot;tableView&quot;:false,&quot;key&quot;:&quot;rejected&quot;,&quot;custom&quot;:&quot;instance.emit(&#x27;executeDoBlock&#x27;, instance.component);&quot;,&quot;input&quot;:true,&quot;type&quot;:&quot;button&quot;,&quot;hideOnChildrenHidden&quot;:false,&quot;isResetData&quot;:false}],&quot;width&quot;:6,&quot;pull&quot;:0,&quot;size&quot;:&quot;md&quot;,&quot;offset&quot;:0,&quot;push&quot;:0}],&quot;autoAdjust&quot;:true,&quot;key&quot;:&quot;columns1&quot;,&quot;type&quot;:&quot;columns&quot;,&quot;input&quot;:false,&quot;tableView&quot;:false,&quot;label&quot;:&quot;Columns&quot;},{&quot;mask&quot;:false,&quot;customClass&quot;:&quot;uipath-button-container&quot;,&quot;tableView&quot;:true,&quot;alwaysEnabled&quot;:false,&quot;type&quot;:&quot;table&quot;,&quot;input&quot;:false,&quot;key&quot;:&quot;key&quot;,&quot;label&quot;:&quot;label&quot;,&quot;rows&quot;:[[{&quot;components&quot;:[]},{&quot;components&quot;:[]},{&quot;components&quot;:[]},{&quot;components&quot;:[]},{&quot;components&quot;:[]},{&quot;components&quot;:[]}]],&quot;numRows&quot;:1,&quot;numCols&quot;:6,&quot;reorder&quot;:false}]" FormLayoutGuid="4a732780-6a19-4098-80e3-df54ee06fbe9" GenerateInputFields="True" sap2010:WorkflowViewState.IdRef="CreateFormTask_1" Outcome="Notify" StartCriteria="TaskCreated" TaskCatalog="[Convert.ToString(Config(&quot;TaskCatalog&quot;))]" TaskOutput="[TaskObject]" TaskPriority="[If(Convert.ToString(Config(&quot;HighPriorityLeaveTypes&quot;)).Split(&quot;,&quot;c).Any(Function(t) t.Trim().Equals(strLeaveType.Trim(), StringComparison.OrdinalIgnoreCase)), UiPath.Persistence.Activities.Model.Task.TaskPriority.High, UiPath.Persistence.Activities.Model.Task.TaskPriority.Medium)]" TaskTimerEnabled="False" TaskTitle="[Convert.ToString(Config(&quot;TaskTitle&quot;)) &amp; &quot; - &quot; &amp; strName &amp; &quot; (&quot; &amp; strDaysCount &amp; &quot; day(s))&quot;]" UserNameOrEmail="[strApproverEmail]">
+            <upaf:CreateFormTask.AssignmentCriteria>
+              <upat:Criteria Description="SingleUserDescription" Id="SingleUser" Name="Activity_AssignTasks_AssignmentCriteria_SingleUserName" />
+            </upaf:CreateFormTask.AssignmentCriteria>
+            <upaf:CreateFormTask.FormData>
+              <InArgument x:TypeArguments="x:String" x:Key="EmployeeName">[strName]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="EmployeeEmail">[strEmail]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="RequestDate">[strRequestedDate]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="Department">[strDepartment]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="LeaveType">[strLeaveType]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="StartDate">[parsedStartDate]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="EndDate">[parsedEndDate]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="Reason">[strReason]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="DaysLeft">[strRemainingBalance]</InArgument>
+              <InArgument x:TypeArguments="x:Double" x:Key="DaysCount">[CDbl(strDaysCount)]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="Comment">[strComment]</OutArgument>
+            </upaf:CreateFormTask.FormData>
+            <upaf:CreateFormTask.ReassignCriteria>
+              <upat:Criteria Description="SingleUserDescription" Id="SingleUser" Name="Activity_AssignTasks_AssignmentCriteria_SingleUserName" />
+            </upaf:CreateFormTask.ReassignCriteria>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                <x:Boolean x:Key="IsPinned">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </upaf:CreateFormTask>
+<upaf:WaitForFormTaskAndResume StatusMessage="{x:Null}" TaskOutput="{x:Null}" TimeoutMs="{x:Null}" WaitItemDataObject="{x:Null}" DisplayName="Wait for the manager decision" sap2010:WorkflowViewState.IdRef="WaitForFormTaskAndResume_1" TaskAction="[TaskAction]" TaskInput="[TaskObject]">
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                <x:Boolean x:Key="IsPinned">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </upaf:WaitForFormTaskAndResume>
+                <ui:LogMessage DisplayName="Log decision" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Manager decision for &quot; &amp; strName &amp; &quot;: &quot; &amp; TaskAction]" />
+                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="BuildDecisionEmail - Invoke Workflow File (Workflows\BuildDecisionEmail.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Workflows\BuildDecisionEmail.xaml">
+                  <ui:InvokeWorkflowFile.Arguments>
+                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strDecision">[TaskAction]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strEmployeeName">[strName]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strDepartment">[strDepartment]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strLeaveType">[strLeaveType]</InArgument>
+                    <InArgument x:TypeArguments="s:DateTime" x:Key="in_dtStartDate">[parsedStartDate]</InArgument>
+                    <InArgument x:TypeArguments="s:DateTime" x:Key="in_dtEndDate">[parsedEndDate]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strDaysCount">[strDaysCount]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="in_strComment">[strComment]</InArgument>
+                    <OutArgument x:TypeArguments="x:String" x:Key="out_strHtmlBody">[strHtmlBody]</OutArgument>
+                  </ui:InvokeWorkflowFile.Arguments>
+                </ui:InvokeWorkflowFile>
+<umae:WriteRowConnections ArrayRow="{x:Null}" BrowserParentItemId="{x:Null}" ConnectionAccountName="{x:Null}" ContinueOnError="{x:Null}" DataRow="{x:Null}" ItemIdBackup="{x:Reference __ReferenceID0}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" WorkbookSample="{x:Null}" AuthScopesInvalid="False" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionId="94932b50-3b87-4e10-a275-2857f91f8600" DataType="IndividualFields" DisplayName="Record decision in TimeOffRequests sheet" HasHeaders="True" sap2010:WorkflowViewState.IdRef="WriteRowConnections_1" ItemSelectionMode="Browse" Range="TimeOffRequests" RangeMode="Sheet" RowPosition="0" TemplateBrowserDriveId="0000000000000000" TemplateBrowserDriveName="OneDrive" TemplateBrowserItemFriendlyName="LeaveBalance.xlsx" TemplateBrowserItemId="0000000000000000!109" TemplateBrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" UseConnectionService="True" WorkingWithTemplateWorkbook="True" WriteMode="Append">
+            <umae:WriteRowConnections.AllFields>
+              <x:Array Type="umem:RangeColumn">
+                <umem:RangeColumn DisplayName="RequestID" Guid="54d55c0c-3069-4846-b227-7663ac27168a" Index="0" Name="RequestID">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="EmployeeEmail" Guid="b1f2e49e-e7f5-491b-a5f2-3a8366d6ad86" Index="1" Name="EmployeeEmail">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="EmployeeName" Guid="e191dd03-9c61-40d6-a00d-33770a919217" Index="2" Name="EmployeeName">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="Department" Guid="a2459c8b-c79b-403b-9678-eea7880a0cd2" Index="3" Name="Department">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="RequestDate" Guid="614e7220-b8fe-487e-9b5b-5f8241f689fd" Index="4" Name="RequestDate">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="StartDate" Guid="da79b96a-dc57-433f-a32e-f50e6033938f" Index="5" Name="StartDate">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="EndDate" Guid="66ec2556-3747-42d3-87f6-f4a522bd3e1b" Index="6" Name="EndDate">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="TotalDays" Guid="93257d4c-ea2b-4cd9-a79a-655beaa91fbc" Index="7" Name="TotalDays">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="LeaveType" Guid="9b754559-4219-4488-aa6b-14411b7e34d4" Index="8" Name="LeaveType">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="Reason" Guid="3e36429c-1f43-499b-80c6-68cfbadef075" Index="9" Name="Reason">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="Status" Guid="94e2ba7c-4d40-4ffd-aab1-a8d3d611f721" Index="10" Name="Status">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="Comment" Guid="82028fd1-c340-4b0c-9512-184d26e824e4" Index="11" Name="Comment">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+                <umem:RangeColumn DisplayName="ApprovalDate" Guid="2cde0f04-b7b8-4f59-a92a-dbf2e8083538" Index="12" Name="ApprovalDate">
+                  <umem:RangeColumn.Sample>
+                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
+                  </umem:RangeColumn.Sample>
+                </umem:RangeColumn>
+              </x:Array>
+            </umae:WriteRowConnections.AllFields>
+            <umae:WriteRowConnections.DriveItemArgument>
+              <umafm:DriveItemArgument BrowserParentDriveId="{x:Null}" BrowserParentDriveName="{x:Null}" BrowserParentItemFriendlyName="{x:Null}" BrowserParentItemId="{x:Null}" BrowserParentPath="{x:Null}" ConnectionDescriptor="{x:Null}" Item="{x:Null}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" ReferenceId="{x:Null}" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" BrowserSpecificUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionKey="94932b50-3b87-4e10-a275-2857f91f8600" FullPathHint="One Drive/LeaveBalance.xlsx" ItemSelectionMode="Browse" ParentFullPathHint="">
+                <umafm:DriveItemArgument.ItemIdBackup>
+                  <usau:BackupSlot x:TypeArguments="umafe:EDriveItemMode" x:Name="__ReferenceID0" StoredValue="Browse">
+                    <usau:BackupSlot.BackupValues>
+                      <scg:Dictionary x:TypeArguments="umafe:EDriveItemMode, scg:List(x:Object)" />
+                    </usau:BackupSlot.BackupValues>
+                  </usau:BackupSlot>
+                </umafm:DriveItemArgument.ItemIdBackup>
+              </umafm:DriveItemArgument>
+            </umae:WriteRowConnections.DriveItemArgument>
+            <umae:WriteRowConnections.InputDataTypeBackup>
+              <usau:BackupSlot x:TypeArguments="umaee:InputDataType" StoredValue="IndividualFields">
+                <usau:BackupSlot.BackupValues>
+                  <scg:List x:TypeArguments="x:Object" x:Key="DataRow" Capacity="1">
+                    <InArgument x:TypeArguments="sd:DataRow" xml:space="preserve">[{  TaskObject.Id.tostring(), strEmail, strName, strDepartment, strRequestedDate, parsedStartDate.tostring(), parsedEndDate.tostring(), cint(strDaysCount), strLeaveType, strReason, TaskAction, strComment, now().tostring("dd-MM-YYYY")    }]</InArgument>
+                  </scg:List>
+                  <scg:List x:TypeArguments="x:Object" x:Key="ArrayRow" Capacity="1">
+                    <InArgument x:TypeArguments="scg:IEnumerable(x:Object)">[New Object() { TaskObject.Id.ToString(), strEmail, strName, strDepartment, strRequestedDate, parsedStartDate.ToString(), parsedEndDate.ToString(), CInt(strDaysCount), strLeaveType, strReason, TaskAction, If(strComment Is Nothing, "No comment provided", strComment), Now().ToString("dd-MM-yyyy") }]</InArgument>
+                  </scg:List>
+                </usau:BackupSlot.BackupValues>
+              </usau:BackupSlot>
+            </umae:WriteRowConnections.InputDataTypeBackup>
+            <umae:WriteRowConnections.RangeWriteModeBackup>
+              <usau:BackupSlot x:TypeArguments="umaee:RangeWriteMode" StoredValue="Append">
+                <usau:BackupSlot.BackupValues>
+                  <scg:Dictionary x:TypeArguments="umaee:RangeWriteMode, scg:List(x:Object)" />
+                </usau:BackupSlot.BackupValues>
+              </usau:BackupSlot>
+            </umae:WriteRowConnections.RangeWriteModeBackup>
+            <umae:WriteRowConnections.State>
+              <umas:ActivityState>
+                <umas:ActivityState.SelectedFields>
+                  <scg:List x:TypeArguments="umas:DynamicField" Capacity="13">
+                    <umas:DynamicField Id="54d55c0c-3069-4846-b227-7663ac27168a" Name="dynamicField_AddRangeProperty_35">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">["APR-" &amp; Now().tostring("yyyy") &amp;"-"&amp; TaskObject.Id]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="b1f2e49e-e7f5-491b-a5f2-3a8366d6ad86" Name="dynamicField_AddRangeProperty_36">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[strEmail]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="e191dd03-9c61-40d6-a00d-33770a919217" Name="dynamicField_AddRangeProperty_37">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(strName)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="a2459c8b-c79b-403b-9678-eea7880a0cd2" Name="dynamicField_AddRangeProperty_38">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[strDepartment]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="614e7220-b8fe-487e-9b5b-5f8241f689fd" Name="dynamicField_AddRangeProperty_39">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[If(strRequestedDate Like "##-##-####", DateTime.ParseExact(strRequestedDate, "dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyy-MM-dd"), strRequestedDate)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="da79b96a-dc57-433f-a32e-f50e6033938f" Name="dynamicField_AddRangeProperty_40">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[parsedStartDate.ToString(&quot;yyyy-MM-dd&quot;)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="66ec2556-3747-42d3-87f6-f4a522bd3e1b" Name="dynamicField_AddRangeProperty_41">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[parsedEndDate.ToString(&quot;yyyy-MM-dd&quot;)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="93257d4c-ea2b-4cd9-a79a-655beaa91fbc" Name="dynamicField_AddRangeProperty_42">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[CDbl(strDaysCount)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="9b754559-4219-4488-aa6b-14411b7e34d4" Name="dynamicField_AddRangeProperty_43">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[strLeaveType]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="3e36429c-1f43-499b-80c6-68cfbadef075" Name="dynamicField_AddRangeProperty_44">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[strReason]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="94e2ba7c-4d40-4ffd-aab1-a8d3d611f721" Name="dynamicField_AddRangeProperty_45">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(TaskAction)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="82028fd1-c340-4b0c-9512-184d26e824e4" Name="dynamicField_AddRangeProperty_46">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[If(strComment Is Nothing, "No comment provided", strComment)]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                    <umas:DynamicField Id="2cde0f04-b7b8-4f59-a92a-dbf2e8083538" Name="dynamicField_AddRangeProperty_47">
+                      <umas:DynamicField.ArgumentValue>
+                        <InArgument x:TypeArguments="x:Object">[Now.ToString("yyyy-MM-dd")]</InArgument>
+                      </umas:DynamicField.ArgumentValue>
+                    </umas:DynamicField>
+                  </scg:List>
+                </umas:ActivityState.SelectedFields>
+              </umas:ActivityState>
+            </umae:WriteRowConnections.State>
+            <umae:WriteRowConnections.TemplateArgument>
+              <umafm:DriveItemArgument BrowserParentDriveId="{x:Null}" BrowserParentDriveName="{x:Null}" BrowserParentItemFriendlyName="{x:Null}" BrowserParentItemId="{x:Null}" BrowserParentPath="{x:Null}" ConnectionDescriptor="{x:Null}" Item="{x:Null}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" ReferenceId="{x:Null}" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" BrowserSpecificUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionKey="94932b50-3b87-4e10-a275-2857f91f8600" FullPathHint="One Drive/LeaveBalance.xlsx" ItemSelectionMode="Browse" ParentFullPathHint="">
+                <umafm:DriveItemArgument.ItemIdBackup>
+                  <usau:BackupSlot x:TypeArguments="umafe:EDriveItemMode" StoredValue="Browse">
+                    <usau:BackupSlot.BackupValues>
+                      <scg:Dictionary x:TypeArguments="umafe:EDriveItemMode, scg:List(x:Object)" />
+                    </usau:BackupSlot.BackupValues>
+                  </usau:BackupSlot>
+                </umafm:DriveItemArgument.ItemIdBackup>
+              </umafm:DriveItemArgument>
+            </umae:WriteRowConnections.TemplateArgument>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+                <x:Boolean x:Key="IsPinned">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </umae:WriteRowConnections>
+                <ui:SetTransactionStatus ContinueOnError="{x:Null}" Reason="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Close request as successful" ErrorType="Business" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_2" Status="Successful" TransactionItem="[TransactionItem]">
+                  <ui:SetTransactionStatus.Analytics>
+                    <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                  </ui:SetTransactionStatus.Analytics>
+                  <ui:SetTransactionStatus.Output>
+                    <InArgument x:TypeArguments="x:String" x:Key="ApprovalStatus">[TaskAction]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="ApprovedBy">[strApproverEmail]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="Comment">[If(String.IsNullOrWhiteSpace(strComment), "No comment provided", strComment)]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="DecisionDate">[Now.ToString("dd-MM-yyyy")]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="ApprovalFormID">[TaskObject.Id.ToString()]</InArgument>
+                  </ui:SetTransactionStatus.Output>
+                </ui:SetTransactionStatus>
+                <TryCatch sap2010:Annotation.AnnotationText="The decision is already saved and the request closed, so a failed email must not fail the request (a retry would ask the manager again)." DisplayName="Try emailing the employee" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+                  <TryCatch.Try>
+                    <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="SendEmail - Invoke Workflow File (SendEmail.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="SendEmail.xaml">
+                        <ui:InvokeWorkflowFile.Arguments>
+                          <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_strTo">[strEmail]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_strSubject">[Convert.ToString(Config("EmailSubject")) &amp; ": " &amp; TaskAction.ToUpperInvariant()]</InArgument>
+                          <InArgument x:TypeArguments="x:String" x:Key="in_strHtmlBody">[strHtmlBody]</InArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                      </ui:InvokeWorkflowFile>
+                      <ui:LogMessage DisplayName="Log employee notified" sap2010:WorkflowViewState.IdRef="LogMessage_4" Message="[&quot;Decision emailed to &quot; &amp; strEmail]" />
+                    </Sequence>
+                  </TryCatch.Try>
+                  <TryCatch.Catches>
+                    <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_3">
+                      <ActivityAction x:TypeArguments="s:Exception">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                          <ui:LogMessage DisplayName="Log email failed" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_5" Message="[&quot;Decision saved, but the email to &quot; &amp; strEmail &amp; &quot; failed: &quot; &amp; exception.Message]" />
+                        </Sequence>
+                      </ActivityAction>
+                    </Catch>
+                  </TryCatch.Catches>
+                </TryCatch>
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                <ActivityAction x:TypeArguments="ui:BusinessRuleException">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                    <ui:LogMessage DisplayName="Log business problem" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_6" Message="[&quot;Request failed (business): &quot; &amp; exception.Message]" />
+                    <ui:SetTransactionStatus ContinueOnError="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Close request as business failure" ErrorType="Business" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_3" Reason="[exception.Message]" Status="Failed" TransactionItem="[TransactionItem]">
+                      <ui:SetTransactionStatus.Analytics>
+                        <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                      </ui:SetTransactionStatus.Analytics>
+                      <ui:SetTransactionStatus.Output>
+                        <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                      </ui:SetTransactionStatus.Output>
+                    </ui:SetTransactionStatus>
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence sap2010:Annotation.AnnotationText="Technical problem: the queue retries the request (queue Max Retries), then the job is marked Faulted." DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                    <ui:LogMessage DisplayName="Log technical problem" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_7" Message="[&quot;Request failed (system): &quot; &amp; exception.GetType().Name &amp; &quot; - &quot; &amp; exception.Message]" />
+                    <ui:SetTransactionStatus ContinueOnError="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Close request as system failure" ErrorType="Application" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_4" Reason="[exception.Message]" Status="Failed" TransactionItem="[TransactionItem]">
+                      <ui:SetTransactionStatus.Analytics>
+                        <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                      </ui:SetTransactionStatus.Analytics>
+                      <ui:SetTransactionStatus.Output>
+                        <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                      </ui:SetTransactionStatus.Output>
+                    </ui:SetTransactionStatus>
+                    <Rethrow DisplayName="Fail the job" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+        </Sequence>
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>
