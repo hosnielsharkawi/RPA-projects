@@ -1,0 +1,330 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="ProcessEmails" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sc="clr-namespace:System.Collections;assembly=System.Private.CoreLib" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.Mail.Activities.Enums;assembly=UiPath.Mail.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.Mail.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Dispatcher configuration (Configuration\Config.xlsx, Settings sheet). Uses AllowedAttachmentExtension, FileSize, EmailFolder, FailedEmailFolder." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="Emails fetched from the Inbox (already filtered to approved senders with attachments)." Name="in_Emails" Type="InArgument(scg:List(snm:MailMessage))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ProcessEmails_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Validation</x:String>
+      <x:String>System.Activities.XamlIntegration</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Diagnostics</x:String>
+      <x:String>System.Drawing</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net.Mail</x:String>
+      <x:String>System.Xml</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
+      <x:String>UiPath.Cryptography</x:String>
+      <x:String>UiPath.Cryptography.Enums</x:String>
+      <x:String>System.Security</x:String>
+      <x:String>System.Text</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>UiPath.Mail.Activities</x:String>
+      <x:String>UiPath.Shared.Activities</x:String>
+      <x:String>UiPath.Cryptography.Activities</x:String>
+      <x:String>UiPath.Core.Activities.Storage</x:String>
+      <x:String>UiPath.Core.Activities.Orchestrator</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>UiPath.Platform</x:String>
+      <x:String>System.Numerics</x:String>
+      <x:String>UiPath.Mail</x:String>
+      <x:String>UiPath.Mail.Activities.Enums</x:String>
+      <x:String>UiPath.Shared.Activities.Utils</x:String>
+      <x:String>UiPath.Mail.IMAP.Activities</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Collections.Specialized</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>NPOI.Core</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Collections.Immutable</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.Collections.Specialized</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem.AccessControl</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem.DriveInfo</AssemblyReference>
+      <AssemblyReference>System.IO.FileSystem.Watcher</AssemblyReference>
+      <AssemblyReference>System.IO.Packaging</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Linq.Async</AssemblyReference>
+      <AssemblyReference>System.Linq.Async.Queryable</AssemblyReference>
+      <AssemblyReference>System.Linq.AsyncEnumerable</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.Linq.Parallel</AssemblyReference>
+      <AssemblyReference>System.Linq.Queryable</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.Memory.Data</AssemblyReference>
+      <AssemblyReference>System.Net.Mail</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Private.ServiceModel</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.Runtime.InteropServices</AssemblyReference>
+      <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Security.Permissions</AssemblyReference>
+      <AssemblyReference>System.Text.Encoding.CodePages</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.CodedWorkflows</AssemblyReference>
+      <AssemblyReference>UiPath.Cryptography</AssemblyReference>
+      <AssemblyReference>UiPath.Cryptography.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.IntelligentOCR.StudioWeb.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Mail</AssemblyReference>
+      <AssemblyReference>UiPath.Mail.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Mail.Activities.Design</AssemblyReference>
+      <AssemblyReference>UiPath.OCR.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Process Emails" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="strAllowedExtension" />
+      <Variable x:TypeArguments="x:Int64" Name="lngMaxFileSizeBytes" />
+      <Variable x:TypeArguments="x:String" Name="strFailedEmailFolder" />
+    </Sequence.Variables>
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Read the per-run settings once, instead of re-reading the Config inside every attachment check." DisplayName="Read attachment rules from Config" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[strAllowedExtension]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[Convert.ToString(in_Config("AllowedAttachmentExtension")).Trim().ToLowerInvariant()]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:Int64">[lngMaxFileSizeBytes]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:Int64">[CLng(CDbl(Convert.ToString(in_Config("FileSize"))) * 1024 * 1024)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_7">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[strFailedEmailFolder]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[Convert.ToString(in_Config("FailedEmailFolder")).Trim()]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <ui:ForEach x:TypeArguments="snm:MailMessage" CurrentIndex="{x:Null}" DisplayName="For Each email" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[in_Emails]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="snm:MailMessage">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="snm:MailMessage" Name="currentMailMessage" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Sequence.Variables>
+              <Variable x:TypeArguments="x:String" Name="strSender" />
+              <Variable x:TypeArguments="x:String" Name="strSubject" />
+              <Variable x:TypeArguments="scg:List(snm:Attachment)" Name="listAllAttachments" />
+              <Variable x:TypeArguments="scg:List(snm:Attachment)" Name="listValidAttachments" />
+              <Variable x:TypeArguments="scg:List(snm:Attachment)" Name="listInvalidAttachments" />
+              <Variable x:TypeArguments="scg:IEnumerable(upr:ILocalResource)" Name="resAttachments" />
+            </Sequence.Variables>
+            <TryCatch sap2010:Annotation.AnnotationText="One bad email must not stop the others. Orchestrator errors (queue missing, no permission, service down) stop the run so the next emails are not lost; any other error is logged and the email is moved to FailedEmailFolder, or left in the Inbox for the next run when that setting is empty." DisplayName="Try processing email" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+              <TryCatch.Try>
+                <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_19">
+                  <ui:MultipleAssign DisplayName="Read sender and split attachments" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+                    <ui:MultipleAssign.AssignOperations>
+                      <scg:List x:TypeArguments="ui:AssignOperation" Capacity="8">
+                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                          <ui:AssignOperation.To>
+                            <OutArgument x:TypeArguments="x:String">[strSender]</OutArgument>
+                          </ui:AssignOperation.To>
+                          <ui:AssignOperation.Value>
+                            <InArgument x:TypeArguments="x:String">[If(currentMailMessage.From Is Nothing OrElse String.IsNullOrWhiteSpace(currentMailMessage.From.Address), "unknown sender", currentMailMessage.From.Address.Trim())]</InArgument>
+                          </ui:AssignOperation.Value>
+                        </ui:AssignOperation>
+                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_8">
+                          <ui:AssignOperation.To>
+                            <OutArgument x:TypeArguments="x:String">[strSubject]</OutArgument>
+                          </ui:AssignOperation.To>
+                          <ui:AssignOperation.Value>
+                            <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(currentMailMessage.Subject), "(no subject)", currentMailMessage.Subject.Trim())]</InArgument>
+                          </ui:AssignOperation.Value>
+                        </ui:AssignOperation>
+                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                          <ui:AssignOperation.To>
+                            <OutArgument x:TypeArguments="scg:List(snm:Attachment)">[listAllAttachments]</OutArgument>
+                          </ui:AssignOperation.To>
+                          <ui:AssignOperation.Value>
+                            <InArgument x:TypeArguments="scg:List(snm:Attachment)">[currentMailMessage.Attachments.Where(Function(a) Not String.IsNullOrWhiteSpace(a.Name)).ToList()]</InArgument>
+                          </ui:AssignOperation.Value>
+                        </ui:AssignOperation>
+                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                          <ui:AssignOperation.To>
+                            <OutArgument x:TypeArguments="scg:List(snm:Attachment)">[listValidAttachments]</OutArgument>
+                          </ui:AssignOperation.To>
+                          <ui:AssignOperation.Value>
+                            <InArgument x:TypeArguments="scg:List(snm:Attachment)">[listAllAttachments.Where(Function(a) a.Name.Trim().ToLowerInvariant().EndsWith(strAllowedExtension) AndAlso a.ContentStream.Length &lt;= lngMaxFileSizeBytes).ToList()]</InArgument>
+                          </ui:AssignOperation.Value>
+                        </ui:AssignOperation>
+                        <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                          <ui:AssignOperation.To>
+                            <OutArgument x:TypeArguments="scg:List(snm:Attachment)">[listInvalidAttachments]</OutArgument>
+                          </ui:AssignOperation.To>
+                          <ui:AssignOperation.Value>
+                            <InArgument x:TypeArguments="scg:List(snm:Attachment)">[listAllAttachments.Except(listValidAttachments).ToList()]</InArgument>
+                          </ui:AssignOperation.Value>
+                        </ui:AssignOperation>
+                      </scg:List>
+                    </ui:MultipleAssign.AssignOperations>
+                  </ui:MultipleAssign>
+                  <ui:AddLogFields DisplayName="Add email fields to logs" sap2010:WorkflowViewState.IdRef="AddLogFields_1">
+                    <ui:AddLogFields.Fields>
+                      <InArgument x:TypeArguments="x:String" x:Key="MessageID">[If(currentMailMessage.Headers("Message-ID"), String.Empty)]</InArgument>
+                      <InArgument x:TypeArguments="x:String" x:Key="MessageSubject">[strSubject]</InArgument>
+                      <InArgument x:TypeArguments="x:String" x:Key="AttachmentsFound">[listAllAttachments.Count.ToString()]</InArgument>
+                      <InArgument x:TypeArguments="x:String" x:Key="ValidAttachments">[listValidAttachments.Count.ToString()]</InArgument>
+                    </ui:AddLogFields.Fields>
+                  </ui:AddLogFields>
+                  <ui:LogMessage DisplayName="Log email being processed" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Processing email from &quot; &amp; strSender &amp; &quot;: &quot; &amp; strSubject &amp; &quot; (&quot; &amp; listValidAttachments.Count.ToString() &amp; &quot; of &quot; &amp; listAllAttachments.Count.ToString() &amp; &quot; attachment(s) valid)&quot;]" />
+                  <If Condition="[listInvalidAttachments.Count &gt; 0]" DisplayName="If some attachments were rejected" sap2010:WorkflowViewState.IdRef="If_3">
+                    <If.Then>
+                      <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_17">
+                        <ui:LogMessage DisplayName="Log rejected attachments" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_7" Message="[&quot;Skipped &quot; &amp; listInvalidAttachments.Count.ToString() &amp; &quot; attachment(s): &quot; &amp; String.Join(&quot;, &quot;, listInvalidAttachments.Select(Function(a) a.Name &amp; If(a.Name.Trim().ToLowerInvariant().EndsWith(strAllowedExtension), &quot; (too large: &quot; &amp; (a.ContentStream.Length / (1024 * 1024)).ToString(&quot;F2&quot;) &amp; &quot; MB)&quot;, &quot; (not a &quot; &amp; strAllowedExtension &amp; &quot; file)&quot;)))]" />
+                      </Sequence>
+                    </If.Then>
+                  </If>
+                  <If Condition="[listValidAttachments.Count &gt; 0]" DisplayName="If the email has valid attachments" sap2010:WorkflowViewState.IdRef="If_1">
+                    <If.Then>
+                      <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                        <ui:SaveMailAttachments Attachments="{x:Null}" FolderPath="{x:Null}" DisplayName="Save valid attachments" ExcludeInlineAttachments="True" Filter="[String.Join(&quot;|&quot;, listValidAttachments.Select(Function(a) System.Text.RegularExpressions.Regex.Escape(a.Name)))]" sap2010:WorkflowViewState.IdRef="SaveMailAttachments_3" Message="[currentMailMessage]" OverwriteExisting="True" ResourceAttachments="[resAttachments]" />
+                        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="UploadEmailToStorageBucket - Invoke Workflow File (UploadEmailToStorageBucket.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="UploadEmailToStorageBucket.xaml">
+                          <ui:InvokeWorkflowFile.Arguments>
+                            <InArgument x:TypeArguments="snm:MailMessage" x:Key="in_MailMessage">[currentMailMessage]</InArgument>
+                            <InArgument x:TypeArguments="scg:IEnumerable(upr:ILocalResource)" x:Key="in_Attachments">[resAttachments]</InArgument>
+                            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+                          </ui:InvokeWorkflowFile.Arguments>
+                        </ui:InvokeWorkflowFile>
+                      </Sequence>
+                    </If.Then>
+                    <If.Else>
+                      <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                        <ui:LogMessage DisplayName="Log email without valid attachments" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;No valid attachments in the email from &quot; &amp; strSender &amp; &quot;; nothing queued.&quot;]" />
+                      </Sequence>
+                    </If.Else>
+                  </If>
+                  <ui:MoveIMAPMailMessageToFolder ClientName="{x:Null}" ClientVersion="{x:Null}" Email="{x:Null}" FromFolder="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" DisplayName="Move email to processed folder" EnableSSL="True" IgnoreCRL="False" sap2010:WorkflowViewState.IdRef="MoveIMAPMailMessageToFolder_2" MailFolder="[Convert.ToString(in_Config(&quot;EmailFolder&quot;)).Trim()]" MailMessage="[currentMailMessage]" SecureConnection="Auto" UseISConnection="True">
+                    <ui:MoveIMAPMailMessageToFolder.ConnectionDetailsBackupSlot>
+                      <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="IntegrationService">
+                        <usau:BackupSlot.BackupValues>
+                          <scg:Dictionary x:TypeArguments="umae:ConnectionDetails, scg:List(x:Object)" />
+                        </usau:BackupSlot.BackupValues>
+                      </usau:BackupSlot>
+                    </ui:MoveIMAPMailMessageToFolder.ConnectionDetailsBackupSlot>
+                  </ui:MoveIMAPMailMessageToFolder>
+                  <ui:LogMessage DisplayName="Log email moved" sap2010:WorkflowViewState.IdRef="LogMessage_5" Message="[&quot;Moved the email from &quot; &amp; strSender &amp; &quot; to &quot; &amp; Convert.ToString(in_Config(&quot;EmailFolder&quot;)).Trim()]" />
+                </Sequence>
+              </TryCatch.Try>
+              <TryCatch.Catches>
+                <Catch x:TypeArguments="ui:OrchestratorHttpException" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                  <ActivityAction x:TypeArguments="ui:OrchestratorHttpException">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument x:TypeArguments="ui:OrchestratorHttpException" Name="exception" />
+                    </ActivityAction.Argument>
+                    <Sequence sap2010:Annotation.AnnotationText="Already logged by UploadEmailToStorageBucket. Rethrown so the run stops and the email stays in the Inbox for the next run." DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_20">
+                      <Rethrow DisplayName="Stop run on Orchestrator error" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                    </Sequence>
+                  </ActivityAction>
+                </Catch>
+                <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+                  <ActivityAction x:TypeArguments="s:Exception">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                    </ActivityAction.Argument>
+                    <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_21">
+                      <ui:LogMessage DisplayName="Log failed email" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_8" Message="[&quot;Could not process the email from &quot; &amp; If(String.IsNullOrEmpty(strSender), &quot;unknown sender&quot;, strSender) &amp; &quot; (&quot; &amp; If(String.IsNullOrEmpty(strSubject), &quot;(no subject)&quot;, strSubject) &amp; &quot;): &quot; &amp; exception.GetType().Name &amp; &quot; - &quot; &amp; exception.Message]" />
+                      <If Condition="[String.IsNullOrEmpty(strFailedEmailFolder)]" DisplayName="If no failed-email folder is set" sap2010:WorkflowViewState.IdRef="If_4">
+                        <If.Then>
+                          <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_22">
+                            <ui:LogMessage DisplayName="Log email left in Inbox" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_9" Message="[&quot;FailedEmailFolder is empty: the email stays in the Inbox and is tried again next run.&quot;]" />
+                          </Sequence>
+                        </If.Then>
+                        <If.Else>
+                          <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_23">
+                            <ui:MoveIMAPMailMessageToFolder ClientName="{x:Null}" ClientVersion="{x:Null}" Email="{x:Null}" FromFolder="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" DisplayName="Move email to failed folder" EnableSSL="True" IgnoreCRL="False" sap2010:WorkflowViewState.IdRef="MoveIMAPMailMessageToFolder_3" MailFolder="[strFailedEmailFolder]" MailMessage="[currentMailMessage]" SecureConnection="Auto" UseISConnection="True">
+                              <ui:MoveIMAPMailMessageToFolder.ConnectionDetailsBackupSlot>
+                                <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="IntegrationService">
+                                  <usau:BackupSlot.BackupValues>
+                                    <scg:Dictionary x:TypeArguments="umae:ConnectionDetails, scg:List(x:Object)" />
+                                  </usau:BackupSlot.BackupValues>
+                                </usau:BackupSlot>
+                              </ui:MoveIMAPMailMessageToFolder.ConnectionDetailsBackupSlot>
+                            </ui:MoveIMAPMailMessageToFolder>
+                            <ui:LogMessage DisplayName="Log email moved to failed folder" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_10" Message="[&quot;Moved the failed email to &quot; &amp; strFailedEmailFolder]" />
+                          </Sequence>
+                        </If.Else>
+                      </If>
+                    </Sequence>
+                  </ActivityAction>
+                </Catch>
+              </TryCatch.Catches>
+            </TryCatch>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+  </Sequence>
+</Activity>

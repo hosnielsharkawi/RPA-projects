@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Email" this:Email.in_Config="[new Dictionary(of string,object)]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sc="clr-namespace:System.Collections;assembly=System.Private.CoreLib" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.Mail.Activities.Enums;assembly=UiPath.Mail.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.Mail.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="ReceivedEmails" this:ReceivedEmails.in_Config="[new Dictionary(of string,object)]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sc="clr-namespace:System.Collections;assembly=System.Private.CoreLib" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:snm="clr-namespace:System.Net.Mail;assembly=System.Net.Mail" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.Mail.Activities.Enums;assembly=UiPath.Mail.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.Mail.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
@@ -137,11 +137,10 @@
       <x:Boolean x:Key="ShouldExpandAll">True</x:Boolean>
     </scg:Dictionary>
   </sap:WorkflowViewStateService.ViewState>
-  <Sequence DisplayName="Email" sap:VirtualizedContainerService.HintSize="837.2,1306.4" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Received Emails" sap:VirtualizedContainerService.HintSize="837.2,1306.4" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable x:TypeArguments="snm:MailMessage" Name="EmailList" />
-      <Variable x:TypeArguments="scg:List(snm:MailMessage)" Name="listEmailList" />
-      <Variable x:TypeArguments="x:String" Name="FilterEmails" />
+      <Variable x:TypeArguments="scg:List(snm:MailMessage)" Name="listEmails" />
+      <Variable x:TypeArguments="x:String" Name="strFilterExpression" />
       <Variable x:TypeArguments="x:Object" Name="ApprovedEmailsAssetValue" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
@@ -149,7 +148,7 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <Sequence sap:VirtualizedContainerService.HintSize="649.6,1283.2" sap2010:WorkflowViewState.IdRef="Sequence_9">
+    <Sequence DisplayName="Get and process emails" sap:VirtualizedContainerService.HintSize="649.6,1283.2" sap2010:WorkflowViewState.IdRef="Sequence_9">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -160,15 +159,14 @@
           <OutArgument x:TypeArguments="x:Object">[ApprovedEmailsAssetValue]</OutArgument>
         </ui:GetRobotAsset.Value>
       </ui:GetRobotAsset>
-      <Assign sap2010:Annotation.AnnotationText="IMAP SEARCH: Config EmailSearchFilter (only emails with attachments) AND (FROM any approved sender). Emails without attachments stay in the Inbox untouched." DisplayName="Build IMAP filter for approved senders" sap:VirtualizedContainerService.HintSize="616,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
-        <Assign.To>
-          <OutArgument x:TypeArguments="x:String">[FilterEmails]</OutArgument>
-        </Assign.To>
-        <Assign.Value>
-          <InArgument x:TypeArguments="x:String">[(If(in_Config.ContainsKey("EmailSearchFilter"), Convert.ToString(in_Config("EmailSearchFilter")).Trim(), String.Empty) &amp; " " &amp; String.Join(" ", Enumerable.Repeat("OR", Convert.ToString(ApprovedEmailsAssetValue).Split(","c).Where(Function(e) e.Trim() &lt;&gt; String.Empty).Count() - 1)) &amp; " " &amp; String.Join(" ", Convert.ToString(ApprovedEmailsAssetValue).Split(","c).Where(Function(e) e.Trim() &lt;&gt; String.Empty).Select(Function(e) "FROM """ &amp; e.Trim() &amp; """")).Trim()).Trim()]</InArgument>
-        </Assign.Value>
-      </Assign>
-      <ui:GetIMAPMailMessages ClientName="{x:Null}" ClientVersion="{x:Null}" DeleteMessages="{x:Null}" Email="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" DisplayName="Get IMAP Email List" EnableSSL="True" FilterExpression="[FilterEmails]" FilterExpressionCharacterSet="US-ASCII" sap:VirtualizedContainerService.HintSize="616,236.8" sap2010:WorkflowViewState.IdRef="GetIMAPMailMessages_2" IgnoreCRL="False" MailFolder="[in_Config(&quot;InboxFolder&quot;).ToString.Trim()]" MarkAsRead="True" Messages="[listEmailList]" OnlyUnreadMessages="[CBool(in_Config(&quot;OnlyUnreadEmails&quot;))]" OrderByDate="NewestFirst" SecureConnection="Auto" TimeoutMS="120000" Top="[CInt(in_Config(&quot;MaxEmailsPerRun&quot;))]" UseISConnection="True">
+      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="IMAP SEARCH: Config EmailSearchFilter (only emails with attachments) AND (FROM any approved sender). Emails without attachments stay in the Inbox untouched." DisplayName="BuildEmailSearchFilter - Invoke Workflow File (BuildEmailSearchFilter.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="BuildEmailSearchFilter.xaml">
+        <ui:InvokeWorkflowFile.Arguments>
+          <InArgument x:TypeArguments="x:String" x:Key="in_ApprovedEmails">[Convert.ToString(ApprovedEmailsAssetValue)]</InArgument>
+          <InArgument x:TypeArguments="x:String" x:Key="in_ExtraFilter">[Convert.ToString(in_Config("EmailSearchFilter"))]</InArgument>
+          <OutArgument x:TypeArguments="x:String" x:Key="out_FilterExpression">[strFilterExpression]</OutArgument>
+        </ui:InvokeWorkflowFile.Arguments>
+      </ui:InvokeWorkflowFile>
+      <ui:GetIMAPMailMessages ClientName="{x:Null}" ClientVersion="{x:Null}" DeleteMessages="{x:Null}" Email="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" DisplayName="Get emails from Inbox" EnableSSL="True" FilterExpression="[strFilterExpression]" FilterExpressionCharacterSet="US-ASCII" sap:VirtualizedContainerService.HintSize="616,236.8" sap2010:WorkflowViewState.IdRef="GetIMAPMailMessages_2" IgnoreCRL="False" MailFolder="[in_Config(&quot;InboxFolder&quot;).ToString.Trim()]" MarkAsRead="True" Messages="[listEmails]" OnlyUnreadMessages="[CBool(in_Config(&quot;OnlyUnreadEmails&quot;))]" OrderByDate="NewestFirst" SecureConnection="Auto" TimeoutMS="120000" Top="[CInt(in_Config(&quot;MaxEmailsPerRun&quot;))]" UseISConnection="True">
         <ui:GetIMAPMailMessages.ConnectionDetailsBackupSlot>
           <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="IntegrationService">
             <usau:BackupSlot.BackupValues>
@@ -177,7 +175,7 @@
           </usau:BackupSlot>
         </ui:GetIMAPMailMessages.ConnectionDetailsBackupSlot>
       </ui:GetIMAPMailMessages>
-      <If Condition="[listEmailList.Count &gt; 0]" sap:VirtualizedContainerService.HintSize="616,788.8" sap2010:WorkflowViewState.IdRef="If_1">
+      <If Condition="[listEmails.Count &gt; 0]" DisplayName="If any emails were found" sap:VirtualizedContainerService.HintSize="616,788.8" sap2010:WorkflowViewState.IdRef="If_1">
         <If.Then>
           <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,401.6" sap2010:WorkflowViewState.IdRef="Sequence_6">
             <sap:WorkflowViewStateService.ViewState>
@@ -185,11 +183,11 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;We have recevied &quot; &amp; listEmailList.Count &amp; &quot; e-mail/s&quot;]" />
-            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="EmailVerification" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="EmailVerification.xaml">
+            <ui:LogMessage DisplayName="Log emails found" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Received &quot; &amp; listEmails.Count.ToString() &amp; &quot; email(s) to process.&quot;]" />
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ProcessEmails - Invoke Workflow File (ProcessEmails.xaml)" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="ProcessEmails.xaml">
               <ui:InvokeWorkflowFile.Arguments>
                 <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-                <InArgument x:TypeArguments="sc:IEnumerable" x:Key="EmailList">[listEmailList]</InArgument>
+                <InArgument x:TypeArguments="scg:List(snm:MailMessage)" x:Key="in_Emails">[listEmails]</InArgument>
               </ui:InvokeWorkflowFile.Arguments>
             </ui:InvokeWorkflowFile>
           </Sequence>
@@ -202,7 +200,7 @@
                 <x:Boolean x:Key="IsPinned">False</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Process has been ended due to none of emails found.&quot;]" />
+            <ui:LogMessage DisplayName="Log no emails found" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;No new emails from approved senders. Nothing to do.&quot;]" />
           </Sequence>
         </If.Else>
       </If>

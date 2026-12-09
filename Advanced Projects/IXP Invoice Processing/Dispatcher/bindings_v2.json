@@ -2,7 +2,7 @@
   "version": "2.0",
   "resources": [
     {
-      "activityDisplayName": "Move IMAP Email",
+      "activityDisplayName": "Move email to processed folder",
       "activityId": "MoveIMAPMailMessageToFolder_2",
       "resource": "Connection",
       "key": "4ccad896-d7f6-4dd9-b588-98097daefd17",
