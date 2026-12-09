@@ -46,6 +46,7 @@ Downloads the monthly vendor reports from ACME System 1 for the months you choos
 ## Certificates
 In the [Certifications](Certifications) folder:
 - Automation Developer Professional Training (UiPath)
+- Microsoft Power Platform Functional Consultant Associate (PL-200)
 - Automation Developer Associate Training (UiPath)
 - Automation Business Analyst Associate Training (UiPath)
 - RPA Mahara Tech, parts 1 and 2
