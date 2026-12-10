@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="Main_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=Studio.Generated.TypedDataTable1" xmlns:sd1="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ufa="clr-namespace:UiPath.Forms.Activities;assembly=UiPath.Forms.Activities" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafe="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafm="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Models;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umem="clr-namespace:UiPath.MicrosoftOffice365.Excel.Models;assembly=UiPath.MicrosoftOffice365" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="Main_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd1="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ufa="clr-namespace:UiPath.Forms.Activities;assembly=UiPath.Forms.Activities" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:local="clr-namespace:TimeOffRequestForm;assembly=DataService.TimeOffRequestForm" xmlns:uda="clr-namespace:UiPath.DataService.Activities;assembly=UiPath.DataService.Activities.Core" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>GlobalConstantsNamespace</x:String>
@@ -70,33 +70,17 @@
       <x:String>UiPath.Activities.System</x:String>
       <x:String>System.Activities.Runtime.Collections</x:String>
       <x:String>UiPath.Activities.System.Jobs</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint.Enums</x:String>
       <x:String>UiPath.Shared.Activities.Utils</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint.Filters</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Contracts</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint.Contracts</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Sharepoint.Models</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Sharepoint.Models.Filters</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Sharepoint.Contracts.Enums</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Filters</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint.Models</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Sharepoint</x:String>
       <x:String>UiPath.Shared.Activities.ConnectionService.Contracts</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Enums</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Excel.Enums</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Enums</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Excel.Models</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Models</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Enums</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Files.Models</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Excel</x:String>
-      <x:String>UiPath.MicrosoftOffice365.Activities.Files.Contracts</x:String>
       <x:String>UiPath.Sdk.Activities</x:String>
       <x:String>UiPath.Sdk.Activities.DependencyInjection.Contracts</x:String>
       <x:String>UiPath.Sdk.Activities.DependencyInjection</x:String>
       <x:String>UiPath.Shared.Activities.Business</x:String>
       <x:String>UiPath.Activities.System.Collections</x:String>
+      <x:String>UiPath.DataService.Activities</x:String>
+      <x:String>UiPath.DataService.Activities.Models</x:String>
+      <x:String>UiPath.DataService.Definition</x:String>
+      <x:String>TimeOffRequestForm</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -176,36 +160,37 @@
       <AssemblyReference>System.Collections.Immutable</AssemblyReference>
       <AssemblyReference>System.Linq.Parallel</AssemblyReference>
       <AssemblyReference>System.Linq.Queryable</AssemblyReference>
-      <AssemblyReference>UiPath.MicrosoftOffice365.Activities</AssemblyReference>
-      <AssemblyReference>UiPath.MicrosoftOffice365</AssemblyReference>
-      <AssemblyReference>Studio.Generated.TypedDataTable1</AssemblyReference>
       <AssemblyReference>System.Linq.Async.Queryable</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
+      <AssemblyReference>DataService.TimeOffRequestForm</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Time-off request, started by the employee from UiPath Assistant.&#xA;1. Reads the employee's remaining balance for this year and next year (by the start date of each request): annual balance - approved days - days still pending.&#xA;2. Shows the form (name, email, date and balance filled in).&#xA;3. Checks the request again and adds it to the queue; the approval process picks it up from there.&#xA;The employee always gets a message: request sent, request not possible (and why), or a technical problem." DisplayName="Book Time Off" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Time-off request, started by the employee from UiPath Assistant.&#xA;1. Finds the employee in Data Service (TimeOffEmployees) by the email they signed in with, and works out the days left for this year and next year (approved + pending requests count).&#xA;2. Shows the form with name, email, department and days left already filled in.&#xA;3. Saves the request in TimeOffRequests as Pending and sends it to the approval queue (the record Id travels with the queue item).&#xA;The employee always gets a message: request sent, request not possible (and why), or a technical problem." DisplayName="Book Time Off" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="Config" />
       <Variable x:TypeArguments="ui:CurrentJobInfo" Name="jobInfo" />
       <Variable x:TypeArguments="x:String" Name="strEmail" />
-      <Variable x:TypeArguments="x:String" Name="strEmployeeName" />
-      <Variable x:TypeArguments="sd1:DataTable" Name="dt_Employees" />
-      <Variable x:TypeArguments="sd1:DataTable" Name="dt_Requests" />
+      <Variable x:TypeArguments="x:String" Name="strRequestDate" />
       <Variable x:TypeArguments="x:Int32" Name="intThisYear" />
-      <Variable x:TypeArguments="x:Double" Name="dblPendingDays" />
+      <Variable x:TypeArguments="local:TimeOffEmployees" Name="objEmployee" />
+      <Variable x:TypeArguments="x:String" Name="strEmployeeName" />
+      <Variable x:TypeArguments="x:String" Name="strDepartment" />
       <Variable x:TypeArguments="x:Double" Name="dblAnnualBalance" />
       <Variable x:TypeArguments="x:Double" Name="dblApprovedDays" />
+      <Variable x:TypeArguments="x:Double" Name="dblPendingDays" />
       <Variable x:TypeArguments="x:Double" Name="dblRemainingDays" />
-      <Variable x:TypeArguments="x:Double" Name="dblPendingNextYear" />
       <Variable x:TypeArguments="x:Double" Name="dblApprovedNextYear" />
+      <Variable x:TypeArguments="x:Double" Name="dblPendingNextYear" />
       <Variable x:TypeArguments="x:Double" Name="dblRemainingNextYear" />
       <Variable x:TypeArguments="x:Double" Name="dblRequestYearBalance" />
       <Variable x:TypeArguments="x:String" Name="strReason" />
-      <Variable x:TypeArguments="x:String" Name="strDepartment" />
       <Variable x:TypeArguments="x:String" Name="strLeaveType" />
       <Variable x:TypeArguments="s:DateTime" Name="dtStartDate" />
       <Variable x:TypeArguments="s:DateTime" Name="dtEndDate" />
       <Variable x:TypeArguments="x:Double" Name="dblDaysCount" />
-      <Variable x:TypeArguments="x:String" Name="strRequestDate" />
+      <Variable x:TypeArguments="x:String" Name="strRequestID" />
+      <Variable x:TypeArguments="s:Guid" Name="guidRecordId" />
     </Sequence.Variables>
     <TryCatch DisplayName="Try submitting the request" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Try>
@@ -219,14 +204,6 @@
           <ui:MultipleAssign DisplayName="Read employee email, request date and year" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
             <ui:MultipleAssign.AssignOperations>
               <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
-                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
-                  <ui:AssignOperation.To>
-                    <OutArgument x:TypeArguments="x:Int32">[intThisYear]</OutArgument>
-                  </ui:AssignOperation.To>
-                  <ui:AssignOperation.Value>
-                    <InArgument x:TypeArguments="x:Int32">[Now.Year]</InArgument>
-                  </ui:AssignOperation.Value>
-                </ui:AssignOperation>
                 <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
                   <ui:AssignOperation.To>
                     <OutArgument x:TypeArguments="x:String">[strEmail]</OutArgument>
@@ -243,6 +220,14 @@
                     <InArgument x:TypeArguments="x:String">[Now.ToString("dd-MM-yyyy")]</InArgument>
                   </ui:AssignOperation.Value>
                 </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Int32">[intThisYear]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Int32">[Now.Year]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
               </scg:List>
             </ui:MultipleAssign.AssignOperations>
           </ui:MultipleAssign>
@@ -253,58 +238,62 @@
               </Sequence>
             </If.Then>
           </If>
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ReadLeaveData - Invoke Workflow File (Workflows\ReadLeaveData.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Workflows\ReadLeaveData.xaml">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="GetEmployee - Invoke Workflow File (Workflows\GetEmployee.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Workflows\GetEmployee.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
-              <OutArgument x:TypeArguments="sd1:DataTable" x:Key="out_dt_Employees">[dt_Employees]</OutArgument>
-              <OutArgument x:TypeArguments="sd1:DataTable" x:Key="out_dt_Requests">[dt_Requests]</OutArgument>
-            </ui:InvokeWorkflowFile.Arguments>
-          </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="GetPendingDays - this year (Workflows\GetPendingDays.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Workflows\GetPendingDays.xaml">
-            <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_strEmail">[strEmail]</InArgument>
-              <InArgument x:TypeArguments="x:Int32" x:Key="in_intYear">[intThisYear]</InArgument>
-              <OutArgument x:TypeArguments="x:Double" x:Key="out_dblPendingDays">[dblPendingDays]</OutArgument>
+              <OutArgument x:TypeArguments="local:TimeOffEmployees" x:Key="out_Employee">[objEmployee]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
+          <ui:MultipleAssign DisplayName="Read name and department" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+            <ui:MultipleAssign.AssignOperations>
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="2">
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[strEmployeeName]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(If(objEmployee.EmployeeName, strEmail).Trim().ToLower())]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[strDepartment]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[If(objEmployee.Department.HasValue, objEmployee.Department.Value.ToString(), String.Empty)]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+              </scg:List>
+            </ui:MultipleAssign.AssignOperations>
+          </ui:MultipleAssign>
+          <If Condition="[String.IsNullOrWhiteSpace(strDepartment)]" DisplayName="If the employee has no department" sap2010:WorkflowViewState.IdRef="If_6">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                <Throw DisplayName="Throw department missing" Exception="[New BusinessRuleException(&quot;Your department is not set in your HR record, so the request cannot be sent. Please ask HR to add it.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_6" />
+              </Sequence>
+            </If.Then>
+          </If>
           <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="CalculateLeaveBalance - this year (Workflows\CalculateLeaveBalance.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" UnSafe="False" WorkflowFileName="Workflows\CalculateLeaveBalance.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="sd1:DataTable" x:Key="in_dt_Employees">[dt_Employees]</InArgument>
-              <InArgument x:TypeArguments="sd1:DataTable" x:Key="in_dt_Requests">[dt_Requests]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_strEmail">[strEmail]</InArgument>
+              <InArgument x:TypeArguments="local:TimeOffEmployees" x:Key="in_Employee">[objEmployee]</InArgument>
               <InArgument x:TypeArguments="x:Int32" x:Key="in_intYear">[intThisYear]</InArgument>
-              <InArgument x:TypeArguments="x:Double" x:Key="in_dblPendingDays">[dblPendingDays]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_strApprovedStatus">[Convert.ToString(Config("ApprovedStatus"))]</InArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_strEmployeeName">[strEmployeeName]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblAnnualBalance">[dblAnnualBalance]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblApprovedDays">[dblApprovedDays]</OutArgument>
+              <OutArgument x:TypeArguments="x:Double" x:Key="out_dblPendingDays">[dblPendingDays]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblRemainingDays">[dblRemainingDays]</OutArgument>
-            </ui:InvokeWorkflowFile.Arguments>
-          </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="GetPendingDays - next year (Workflows\GetPendingDays.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" UnSafe="False" WorkflowFileName="Workflows\GetPendingDays.xaml">
-            <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_strEmail">[strEmail]</InArgument>
-              <InArgument x:TypeArguments="x:Int32" x:Key="in_intYear">[intThisYear + 1]</InArgument>
-              <OutArgument x:TypeArguments="x:Double" x:Key="out_dblPendingDays">[dblPendingNextYear]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
           <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="CalculateLeaveBalance - next year (Workflows\CalculateLeaveBalance.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6" UnSafe="False" WorkflowFileName="Workflows\CalculateLeaveBalance.xaml">
             <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="sd1:DataTable" x:Key="in_dt_Employees">[dt_Employees]</InArgument>
-              <InArgument x:TypeArguments="sd1:DataTable" x:Key="in_dt_Requests">[dt_Requests]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_strEmail">[strEmail]</InArgument>
+              <InArgument x:TypeArguments="local:TimeOffEmployees" x:Key="in_Employee">[objEmployee]</InArgument>
               <InArgument x:TypeArguments="x:Int32" x:Key="in_intYear">[intThisYear + 1]</InArgument>
-              <InArgument x:TypeArguments="x:Double" x:Key="in_dblPendingDays">[dblPendingNextYear]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_strApprovedStatus">[Convert.ToString(Config("ApprovedStatus"))]</InArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_strEmployeeName">[strEmployeeName]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblAnnualBalance">[dblAnnualBalance]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblApprovedDays">[dblApprovedNextYear]</OutArgument>
+              <OutArgument x:TypeArguments="x:Double" x:Key="out_dblPendingDays">[dblPendingNextYear]</OutArgument>
               <OutArgument x:TypeArguments="x:Double" x:Key="out_dblRemainingDays">[dblRemainingNextYear]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <If Condition="[dblRemainingDays &lt;= 0 AndAlso dblRemainingNextYear &lt;= 0]" DisplayName="If no days are left this year or next" sap2010:WorkflowViewState.IdRef="If_2">
+          <If sap2010:Annotation.AnnotationText="No balance left this year: the form is not opened; the employee sees a message box (Catch BusinessRuleException) explaining why." Condition="[dblRemainingDays &lt;= 0]" DisplayName="If no days are left this year" sap2010:WorkflowViewState.IdRef="If_2">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
                 <Throw DisplayName="Throw no days left" Exception="[New BusinessRuleException(&quot;You have used all your leave days for &quot; &amp; intThisYear.ToString() &amp; &quot; (annual: &quot; &amp; dblAnnualBalance.ToString() &amp; &quot;, approved: &quot; &amp; dblApprovedDays.ToString() &amp; &quot;, waiting for approval: &quot; &amp; dblPendingDays.ToString() &amp; &quot;). For extra or unpaid leave, please contact HR or your manager.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
@@ -316,11 +305,11 @@
               <InArgument x:TypeArguments="x:String" x:Key="user">[strEmployeeName]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="email">[strEmail]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="date">[strRequestDate]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="department">[strDepartment]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="leaveBalance">[dblRemainingDays.ToString()]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="maxDays">[Convert.ToString(Config("MaxDaysPerRequest"))]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="leaveBalanceNextYear">[dblRemainingNextYear.ToString()]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="maxDays">[Convert.ToString(Config("MaxDaysPerRequest"))]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="currentYear">[intThisYear.ToString()]</InArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="department">[strDepartment]</OutArgument>
               <OutArgument x:TypeArguments="x:String" x:Key="leaveType">[strLeaveType]</OutArgument>
               <OutArgument x:TypeArguments="s:DateTime" x:Key="startDate">[dtStartDate]</OutArgument>
               <OutArgument x:TypeArguments="s:DateTime" x:Key="endDate">[dtEndDate]</OutArgument>
@@ -357,14 +346,28 @@
               </Sequence>
             </If.Then>
           </If>
-          <Assign DisplayName="Pick the balance of the request's year" sap2010:WorkflowViewState.IdRef="Assign_1">
-            <Assign.To>
-              <OutArgument x:TypeArguments="x:Double">[dblRequestYearBalance]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-              <InArgument x:TypeArguments="x:Double">[If(dtStartDate.Year = intThisYear, dblRemainingDays, dblRemainingNextYear)]</InArgument>
-            </Assign.Value>
-          </Assign>
+          <ui:MultipleAssign DisplayName="Pick the year's balance and the request number" sap2010:WorkflowViewState.IdRef="MultipleAssign_3">
+            <ui:MultipleAssign.AssignOperations>
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="2">
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Double">[dblRequestYearBalance]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Double">[If(dtStartDate.Year = intThisYear, dblRemainingDays, dblRemainingNextYear)]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_7">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[strRequestID]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">["TO-" &amp; dtStartDate.Year.ToString() &amp; "-" &amp; Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant()]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+              </scg:List>
+            </ui:MultipleAssign.AssignOperations>
+          </ui:MultipleAssign>
           <If Condition="[dblDaysCount &gt; dblRequestYearBalance]" DisplayName="If the request is more than the balance" sap2010:WorkflowViewState.IdRef="If_4">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
@@ -372,24 +375,57 @@
               </Sequence>
             </If.Then>
           </If>
-          <ui:AddQueueItem TimeoutMS="{x:Null}" DisplayName="Send request for approval" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" sap2010:WorkflowViewState.IdRef="AddQueueItem_2" Priority="[If(Convert.ToString(Config(&quot;HighPriorityLeaveTypes&quot;)).Split(&quot;,&quot;c).Any(Function(t) t.Trim().Equals(strLeaveType.Trim(), StringComparison.OrdinalIgnoreCase)), UiPath.Core.QueueItemPriority.High, UiPath.Core.QueueItemPriority.Normal)]" QueueType="[Convert.ToString(Config(&quot;QueueName&quot;))]" Reference="[Convert.ToString(jobInfo.Key)]">
-            <ui:AddQueueItem.ItemInformation>
-              <InArgument x:TypeArguments="x:String" x:Key="EmpName">[strEmployeeName]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="EmpEmail">[strEmail]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="EmpMachineUser">[Environment.UserName]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="RequestDate">[strRequestDate]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="Department">[strDepartment]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="LeaveType">[strLeaveType]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="StartDate">[dtStartDate.ToString("dd-MM-yyyy")]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="EndDate">[dtEndDate.ToString("dd-MM-yyyy")]</InArgument>
-              <InArgument x:TypeArguments="x:Double" x:Key="TimeOffCountDays">[dblDaysCount]</InArgument>
-              <InArgument x:TypeArguments="x:Double" x:Key="RemainingBalance">[dblRequestYearBalance]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="BalanceYear">[dtStartDate.Year.ToString()]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="Reason">[strReason]</InArgument>
-            </ui:AddQueueItem.ItemInformation>
-          </ui:AddQueueItem>
-          <ui:LogMessage DisplayName="Log request sent" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Time-off request sent: &quot; &amp; strEmployeeName &amp; &quot;, &quot; &amp; strLeaveType &amp; &quot;, &quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s) from &quot; &amp; dtStartDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; to &quot; &amp; dtEndDate.ToString(&quot;dd-MM-yyyy&quot;)]" />
-          <ui:MessageBox Caption="Time-off request" DisplayName="Tell employee the request was sent" sap2010:WorkflowViewState.IdRef="MessageBox_1" Text="[&quot;Your request for &quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s) (&quot; &amp; dtStartDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; to &quot; &amp; dtEndDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot;) was sent for approval. You will get an email when it is approved or rejected.&quot;]" />
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="SaveRequest - Invoke Workflow File (Workflows\SaveRequest.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7" UnSafe="False" WorkflowFileName="Workflows\SaveRequest.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="local:TimeOffEmployees" x:Key="in_Employee">[objEmployee]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strRequestID">[strRequestID]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strLeaveType">[strLeaveType]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="in_dtStartDate">[dtStartDate]</InArgument>
+              <InArgument x:TypeArguments="s:DateTime" x:Key="in_dtEndDate">[dtEndDate]</InArgument>
+              <InArgument x:TypeArguments="x:Double" x:Key="in_dblDaysCount">[dblDaysCount]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strReason">[strReason]</InArgument>
+              <OutArgument x:TypeArguments="s:Guid" x:Key="out_guidRecordId">[guidRecordId]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <TryCatch sap2010:Annotation.AnnotationText="If the request cannot be queued, the Pending record is deleted again so it does not block the employee's balance." DisplayName="Try sending the request for approval" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+            <TryCatch.Try>
+              <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                <ui:AddQueueItem TimeoutMS="{x:Null}" DisplayName="Send request for approval" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" sap2010:WorkflowViewState.IdRef="AddQueueItem_2" Priority="[If(Convert.ToString(Config(&quot;HighPriorityLeaveTypes&quot;)).Split(&quot;,&quot;c).Any(Function(t) t.Trim().Equals(strLeaveType.Trim(), StringComparison.OrdinalIgnoreCase)), UiPath.Core.QueueItemPriority.High, UiPath.Core.QueueItemPriority.Normal)]" QueueType="[Convert.ToString(Config(&quot;QueueName&quot;))]" Reference="[strRequestID]">
+                  <ui:AddQueueItem.ItemInformation>
+                    <InArgument x:TypeArguments="x:String" x:Key="RecordId">[guidRecordId.ToString()]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="RequestID">[strRequestID]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="EmpName">[strEmployeeName]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="EmpEmail">[strEmail]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="EmpMachineUser">[Environment.UserName]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="RequestDate">[strRequestDate]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="Department">[strDepartment]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="LeaveType">[strLeaveType]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="StartDate">[dtStartDate.ToString("dd-MM-yyyy")]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="EndDate">[dtEndDate.ToString("dd-MM-yyyy")]</InArgument>
+                    <InArgument x:TypeArguments="x:Double" x:Key="TimeOffCountDays">[dblDaysCount]</InArgument>
+                    <InArgument x:TypeArguments="x:Double" x:Key="RemainingBalance">[dblRequestYearBalance]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="BalanceYear">[dtStartDate.Year.ToString()]</InArgument>
+                    <InArgument x:TypeArguments="x:String" x:Key="Reason">[strReason]</InArgument>
+                  </ui:AddQueueItem.ItemInformation>
+                </ui:AddQueueItem>
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_3">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                    <uda:DeleteEntityRecord x:TypeArguments="local:TimeOffRequests" InputEntity="{x:Null}" ContinueOnError="True" DisplayName="Delete the Pending record again" EntityId="5c3e46b9-31f4-f111-91f2-000d3ab0541e" RecordId="[guidRecordId]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="DeleteEntityRecord`1_1" />
+                    <Rethrow DisplayName="Rethrow queue error" sap2010:WorkflowViewState.IdRef="Rethrow_2" />
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+          <ui:LogMessage DisplayName="Log request sent" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Time-off request &quot; &amp; strRequestID &amp; &quot; sent: &quot; &amp; strEmployeeName &amp; &quot;, &quot; &amp; strLeaveType &amp; &quot;, &quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s) from &quot; &amp; dtStartDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; to &quot; &amp; dtEndDate.ToString(&quot;dd-MM-yyyy&quot;)]" />
+          <ui:MessageBox Caption="Time-off request" DisplayName="Tell employee the request was sent" sap2010:WorkflowViewState.IdRef="MessageBox_1" Text="[&quot;Your request &quot; &amp; strRequestID &amp; &quot; for &quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s) (&quot; &amp; dtStartDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; to &quot; &amp; dtEndDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot;) was sent for approval. You will get an email when it is approved or rejected.&quot;]" />
         </Sequence>
       </TryCatch.Try>
       <TryCatch.Catches>
@@ -398,7 +434,7 @@
             <ActivityAction.Argument>
               <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="exception" />
             </ActivityAction.Argument>
-            <Sequence sap2010:Annotation.AnnotationText="The request cannot be made (no balance, not in the HR sheet, form closed). This is not a robot failure, so the job ends normally after telling the employee why." DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_7">
+            <Sequence sap2010:Annotation.AnnotationText="The request cannot be made (no balance, not registered, form closed). This is not a robot failure, so the job ends normally after telling the employee why." DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_7">
               <ui:LogMessage DisplayName="Log request not possible" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Request not sent: &quot; &amp; exception.Message]" />
               <ui:MessageBox Caption="Time-off request" DisplayName="Tell employee why" sap2010:WorkflowViewState.IdRef="MessageBox_2" Text="[exception.Message]" />
             </Sequence>

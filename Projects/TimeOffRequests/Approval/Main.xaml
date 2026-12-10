@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="Main_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umaee="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafe="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafm="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Models;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umas="clr-namespace:UiPath.MicrosoftOffice365.Activities.Sharepoint;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umem="clr-namespace:UiPath.MicrosoftOffice365.Excel.Models;assembly=UiPath.MicrosoftOffice365" xmlns:upaf="clr-namespace:UiPath.Persistence.Activities.FormTask;assembly=UiPath.Persistence.Activities" xmlns:upat="clr-namespace:UiPath.Persistence.Activities.Tasks;assembly=UiPath.Persistence.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="Main_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:umae="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umaee="clr-namespace:UiPath.MicrosoftOffice365.Activities.Excel.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafe="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Enums;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umafm="clr-namespace:UiPath.MicrosoftOffice365.Activities.Files.Models;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umas="clr-namespace:UiPath.MicrosoftOffice365.Activities.Sharepoint;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:umem="clr-namespace:UiPath.MicrosoftOffice365.Excel.Models;assembly=UiPath.MicrosoftOffice365" xmlns:upaf="clr-namespace:UiPath.Persistence.Activities.FormTask;assembly=UiPath.Persistence.Activities" xmlns:upat="clr-namespace:UiPath.Persistence.Activities.Tasks;assembly=UiPath.Persistence.Activities" xmlns:usau="clr-namespace:UiPath.Shared.Activities.Utils;assembly=UiPath.MicrosoftOffice365.Activities" xmlns:local="clr-namespace:TimeOffApprovalFormActionCenter;assembly=DataService.TimeOffApprovalFormActionCenter" xmlns:uda="clr-namespace:UiPath.DataService.Activities;assembly=UiPath.DataService.Activities.Core" xmlns:udam="clr-namespace:UiPath.DataService.Activities.Models;assembly=UiPath.DataService.Activities.Core" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <TextExpression.NamespacesForImplementation>
     <sco:Collection x:TypeArguments="x:String">
       <x:String>System.Activities</x:String>
@@ -65,6 +65,10 @@
       <x:String>UiPath.MicrosoftOffice365.Activities.Files.Contracts</x:String>
       <x:String>UiPath.MicrosoftOffice365.Activities</x:String>
       <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.DataService.Activities</x:String>
+      <x:String>UiPath.DataService.Activities.Models</x:String>
+      <x:String>UiPath.DataService.Definition</x:String>
+      <x:String>TimeOffApprovalFormActionCenter</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -131,9 +135,12 @@
       <AssemblyReference>UiPath.MicrosoftOffice365.Activities</AssemblyReference>
       <AssemblyReference>UiPath.MicrosoftOffice365</AssemblyReference>
       <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
+      <AssemblyReference>DataService.TimeOffApprovalFormActionCenter</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Started by the queue trigger, one time-off request per job.&#xA;1. Reads the request from the queue item and sends it to the approver (Orchestrator asset) as an Action Center task; the job is suspended until the manager decides.&#xA;2. Records the decision in the TimeOffRequests sheet (dates written as yyyy-MM-dd, which Excel always reads correctly) and closes the queue item.&#xA;3. Emails the employee. An email failure is logged but does not reopen the request.&#xA;Errors: a business problem fails the item without retry; a technical problem fails it as a system error (queue retry) and the job shows as Faulted." DisplayName="Time-Off Approval" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Started by the queue trigger, one time-off request per job.&#xA;1. Reads the request from the queue item and sends it to the approver (Orchestrator asset) as an Action Center task; the job is suspended until the manager decides.&#xA;2. Saves the decision on the request's record in Data Service (TimeOffRequests: Status, Comment, Decided By, Decision Date) and closes the queue item.&#xA;3. Emails the employee. An email failure is logged but does not reopen the request.&#xA;Errors: a business problem fails the item without retry; a technical problem fails it as a system error (queue retry) and the job shows as Faulted." DisplayName="Time-Off Approval" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:Object)" Name="Config" />
       <Variable x:TypeArguments="ui:QueueItem" Name="TransactionItem" />
@@ -175,6 +182,7 @@
             <Variable x:TypeArguments="x:String" Name="TaskAction" />
             <Variable x:TypeArguments="x:String" Name="strComment" />
             <Variable x:TypeArguments="x:String" Name="strHtmlBody" />
+            <Variable x:TypeArguments="s:Guid" Name="guidRecordId" />
           </Sequence.Variables>
           <TryCatch DisplayName="Try handling the request" sap2010:WorkflowViewState.IdRef="TryCatch_1">
             <TryCatch.Try>
@@ -272,6 +280,21 @@
                     </Sequence>
                   </If.Then>
                 </If>
+                <If Condition="[Not (TransactionItem.SpecificContent.ContainsKey(&quot;RecordId&quot;) AndAlso System.Text.RegularExpressions.Regex.IsMatch(Convert.ToString(TransactionItem.SpecificContent(&quot;RecordId&quot;)), &quot;^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$&quot;))]" DisplayName="If the request has no Data Service record" sap2010:WorkflowViewState.IdRef="If_4">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                      <Throw DisplayName="Throw record missing" Exception="[New BusinessRuleException(&quot;The request has no TimeOffRequests record Id (RecordId), so the decision cannot be saved. It may come from an older version of the request form.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <Assign DisplayName="Read the record Id" sap2010:WorkflowViewState.IdRef="Assign_2">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="s:Guid">[guidRecordId]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="s:Guid">[Guid.Parse(Convert.ToString(TransactionItem.SpecificContent("RecordId")))]</InArgument>
+                  </Assign.Value>
+                </Assign>
                 <ui:GetRobotAsset AssetName="[Convert.ToString(Config(&quot;ApproverEmailAsset&quot;))]" TimeoutMS="{x:Null}" CacheStrategy="None" DisplayName="Get approver email asset" FolderPath="[Convert.ToString(Config(&quot;OrchestratorFolder&quot;))]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
                   <ui:GetRobotAsset.Value>
                     <OutArgument x:TypeArguments="x:Object">[objApproverAsset]</OutArgument>
@@ -343,197 +366,36 @@
                     <OutArgument x:TypeArguments="x:String" x:Key="out_strHtmlBody">[strHtmlBody]</OutArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
-<umae:WriteRowConnections ArrayRow="{x:Null}" BrowserParentItemId="{x:Null}" ConnectionAccountName="{x:Null}" ContinueOnError="{x:Null}" DataRow="{x:Null}" ItemIdBackup="{x:Reference __ReferenceID0}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" WorkbookSample="{x:Null}" AuthScopesInvalid="False" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionId="94932b50-3b87-4e10-a275-2857f91f8600" DataType="IndividualFields" DisplayName="Record decision in TimeOffRequests sheet" HasHeaders="True" sap2010:WorkflowViewState.IdRef="WriteRowConnections_1" ItemSelectionMode="Browse" Range="TimeOffRequests" RangeMode="Sheet" RowPosition="0" TemplateBrowserDriveId="0000000000000000" TemplateBrowserDriveName="OneDrive" TemplateBrowserItemFriendlyName="LeaveBalance.xlsx" TemplateBrowserItemId="0000000000000000!109" TemplateBrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" UseConnectionService="True" WorkingWithTemplateWorkbook="True" WriteMode="Append">
-            <umae:WriteRowConnections.AllFields>
-              <x:Array Type="umem:RangeColumn">
-                <umem:RangeColumn DisplayName="RequestID" Guid="54d55c0c-3069-4846-b227-7663ac27168a" Index="0" Name="RequestID">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="EmployeeEmail" Guid="b1f2e49e-e7f5-491b-a5f2-3a8366d6ad86" Index="1" Name="EmployeeEmail">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="EmployeeName" Guid="e191dd03-9c61-40d6-a00d-33770a919217" Index="2" Name="EmployeeName">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="Department" Guid="a2459c8b-c79b-403b-9678-eea7880a0cd2" Index="3" Name="Department">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="RequestDate" Guid="614e7220-b8fe-487e-9b5b-5f8241f689fd" Index="4" Name="RequestDate">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="StartDate" Guid="da79b96a-dc57-433f-a32e-f50e6033938f" Index="5" Name="StartDate">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="EndDate" Guid="66ec2556-3747-42d3-87f6-f4a522bd3e1b" Index="6" Name="EndDate">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="TotalDays" Guid="93257d4c-ea2b-4cd9-a79a-655beaa91fbc" Index="7" Name="TotalDays">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="LeaveType" Guid="9b754559-4219-4488-aa6b-14411b7e34d4" Index="8" Name="LeaveType">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="Reason" Guid="3e36429c-1f43-499b-80c6-68cfbadef075" Index="9" Name="Reason">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="Status" Guid="94e2ba7c-4d40-4ffd-aab1-a8d3d611f721" Index="10" Name="Status">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="Comment" Guid="82028fd1-c340-4b0c-9512-184d26e824e4" Index="11" Name="Comment">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-                <umem:RangeColumn DisplayName="ApprovalDate" Guid="2cde0f04-b7b8-4f59-a92a-dbf2e8083538" Index="12" Name="ApprovalDate">
-                  <umem:RangeColumn.Sample>
-                    <umem:CellDetail TypeFormat="{x:Null}" Type="Object" Value="data" />
-                  </umem:RangeColumn.Sample>
-                </umem:RangeColumn>
-              </x:Array>
-            </umae:WriteRowConnections.AllFields>
-            <umae:WriteRowConnections.DriveItemArgument>
-              <umafm:DriveItemArgument BrowserParentDriveId="{x:Null}" BrowserParentDriveName="{x:Null}" BrowserParentItemFriendlyName="{x:Null}" BrowserParentItemId="{x:Null}" BrowserParentPath="{x:Null}" ConnectionDescriptor="{x:Null}" Item="{x:Null}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" ReferenceId="{x:Null}" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" BrowserSpecificUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionKey="94932b50-3b87-4e10-a275-2857f91f8600" FullPathHint="One Drive/LeaveBalance.xlsx" ItemSelectionMode="Browse" ParentFullPathHint="">
-                <umafm:DriveItemArgument.ItemIdBackup>
-                  <usau:BackupSlot x:TypeArguments="umafe:EDriveItemMode" x:Name="__ReferenceID0" StoredValue="Browse">
-                    <usau:BackupSlot.BackupValues>
-                      <scg:Dictionary x:TypeArguments="umafe:EDriveItemMode, scg:List(x:Object)" />
-                    </usau:BackupSlot.BackupValues>
-                  </usau:BackupSlot>
-                </umafm:DriveItemArgument.ItemIdBackup>
-              </umafm:DriveItemArgument>
-            </umae:WriteRowConnections.DriveItemArgument>
-            <umae:WriteRowConnections.InputDataTypeBackup>
-              <usau:BackupSlot x:TypeArguments="umaee:InputDataType" StoredValue="IndividualFields">
-                <usau:BackupSlot.BackupValues>
-                  <scg:List x:TypeArguments="x:Object" x:Key="DataRow" Capacity="1">
-                    <InArgument x:TypeArguments="sd:DataRow" xml:space="preserve">[{  TaskObject.Id.tostring(), strEmail, strName, strDepartment, strRequestedDate, parsedStartDate.tostring(), parsedEndDate.tostring(), cint(strDaysCount), strLeaveType, strReason, TaskAction, strComment, now().tostring("dd-MM-YYYY")    }]</InArgument>
-                  </scg:List>
-                  <scg:List x:TypeArguments="x:Object" x:Key="ArrayRow" Capacity="1">
-                    <InArgument x:TypeArguments="scg:IEnumerable(x:Object)">[New Object() { TaskObject.Id.ToString(), strEmail, strName, strDepartment, strRequestedDate, parsedStartDate.ToString(), parsedEndDate.ToString(), CInt(strDaysCount), strLeaveType, strReason, TaskAction, If(strComment Is Nothing, "No comment provided", strComment), Now().ToString("dd-MM-yyyy") }]</InArgument>
-                  </scg:List>
-                </usau:BackupSlot.BackupValues>
-              </usau:BackupSlot>
-            </umae:WriteRowConnections.InputDataTypeBackup>
-            <umae:WriteRowConnections.RangeWriteModeBackup>
-              <usau:BackupSlot x:TypeArguments="umaee:RangeWriteMode" StoredValue="Append">
-                <usau:BackupSlot.BackupValues>
-                  <scg:Dictionary x:TypeArguments="umaee:RangeWriteMode, scg:List(x:Object)" />
-                </usau:BackupSlot.BackupValues>
-              </usau:BackupSlot>
-            </umae:WriteRowConnections.RangeWriteModeBackup>
-            <umae:WriteRowConnections.State>
-              <umas:ActivityState>
-                <umas:ActivityState.SelectedFields>
-                  <scg:List x:TypeArguments="umas:DynamicField" Capacity="13">
-                    <umas:DynamicField Id="54d55c0c-3069-4846-b227-7663ac27168a" Name="dynamicField_AddRangeProperty_35">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">["APR-" &amp; Now().tostring("yyyy") &amp;"-"&amp; TaskObject.Id]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="b1f2e49e-e7f5-491b-a5f2-3a8366d6ad86" Name="dynamicField_AddRangeProperty_36">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[strEmail]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="e191dd03-9c61-40d6-a00d-33770a919217" Name="dynamicField_AddRangeProperty_37">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(strName)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="a2459c8b-c79b-403b-9678-eea7880a0cd2" Name="dynamicField_AddRangeProperty_38">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[strDepartment]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="614e7220-b8fe-487e-9b5b-5f8241f689fd" Name="dynamicField_AddRangeProperty_39">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[If(strRequestedDate Like "##-##-####", DateTime.ParseExact(strRequestedDate, "dd-MM-yyyy", System.Globalization.CultureInfo.InvariantCulture).ToString("yyyy-MM-dd"), strRequestedDate)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="da79b96a-dc57-433f-a32e-f50e6033938f" Name="dynamicField_AddRangeProperty_40">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[parsedStartDate.ToString(&quot;yyyy-MM-dd&quot;)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="66ec2556-3747-42d3-87f6-f4a522bd3e1b" Name="dynamicField_AddRangeProperty_41">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[parsedEndDate.ToString(&quot;yyyy-MM-dd&quot;)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="93257d4c-ea2b-4cd9-a79a-655beaa91fbc" Name="dynamicField_AddRangeProperty_42">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[CDbl(strDaysCount)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="9b754559-4219-4488-aa6b-14411b7e34d4" Name="dynamicField_AddRangeProperty_43">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[strLeaveType]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="3e36429c-1f43-499b-80c6-68cfbadef075" Name="dynamicField_AddRangeProperty_44">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[strReason]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="94e2ba7c-4d40-4ffd-aab1-a8d3d611f721" Name="dynamicField_AddRangeProperty_45">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(TaskAction)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="82028fd1-c340-4b0c-9512-184d26e824e4" Name="dynamicField_AddRangeProperty_46">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[If(strComment Is Nothing, "No comment provided", strComment)]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                    <umas:DynamicField Id="2cde0f04-b7b8-4f59-a92a-dbf2e8083538" Name="dynamicField_AddRangeProperty_47">
-                      <umas:DynamicField.ArgumentValue>
-                        <InArgument x:TypeArguments="x:Object">[Now.ToString("yyyy-MM-dd")]</InArgument>
-                      </umas:DynamicField.ArgumentValue>
-                    </umas:DynamicField>
-                  </scg:List>
-                </umas:ActivityState.SelectedFields>
-              </umas:ActivityState>
-            </umae:WriteRowConnections.State>
-            <umae:WriteRowConnections.TemplateArgument>
-              <umafm:DriveItemArgument BrowserParentDriveId="{x:Null}" BrowserParentDriveName="{x:Null}" BrowserParentItemFriendlyName="{x:Null}" BrowserParentItemId="{x:Null}" BrowserParentPath="{x:Null}" ConnectionDescriptor="{x:Null}" Item="{x:Null}" ManualEntryDriveName="{x:Null}" ManualEntryItemFullPath="{x:Null}" ManualEntryItemId="{x:Null}" ManualEntryItemRelativePath="{x:Null}" ManualEntryItemUrl="{x:Null}" ManualEntrySiteUrl="{x:Null}" ReferenceId="{x:Null}" BrowserDriveId="0000000000000000" BrowserDriveName="OneDrive" BrowserItemFriendlyName="LeaveBalance.xlsx" BrowserItemId="0000000000000000!109" BrowserSiteUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" BrowserSpecificUrl="https://onedrive.live.com/personal/0000000000000000/_layouts/15/doc.aspx?resid=00000000-0000-0000-0000-000000000000&amp;cid=0000000000000000" ConnectionKey="94932b50-3b87-4e10-a275-2857f91f8600" FullPathHint="One Drive/LeaveBalance.xlsx" ItemSelectionMode="Browse" ParentFullPathHint="">
-                <umafm:DriveItemArgument.ItemIdBackup>
-                  <usau:BackupSlot x:TypeArguments="umafe:EDriveItemMode" StoredValue="Browse">
-                    <usau:BackupSlot.BackupValues>
-                      <scg:Dictionary x:TypeArguments="umafe:EDriveItemMode, scg:List(x:Object)" />
-                    </usau:BackupSlot.BackupValues>
-                  </usau:BackupSlot>
-                </umafm:DriveItemArgument.ItemIdBackup>
-              </umafm:DriveItemArgument>
-            </umae:WriteRowConnections.TemplateArgument>
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                <x:Boolean x:Key="IsPinned">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </umae:WriteRowConnections>
+<uda:UpdateEntityRecord x:TypeArguments="local:TimeOffRequests" OutputEntity="{x:Null}" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Save the decision on the request record" EntityId="5c3e46b9-31f4-f111-91f2-000d3ab0541e" ExpansionDepth="1" RecordId="[guidRecordId]" InputEntityInFieldView="[New TimeOffRequests() With {.Status = If(TaskAction.Trim().ToLowerInvariant() = &quot;approved&quot;, TimeOffStatuses.Approved, TimeOffStatuses.Rejected), .Comment = If(String.IsNullOrWhiteSpace(strComment), &quot;No comment provided&quot;, strComment.Trim()), .ApprovedBy = strApproverEmail, .DecisionDate = Date.Today}]" IsInRecordView="[False]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="UpdateEntityRecord`1_1">
+                  <uda:UpdateEntityRecord.State>
+                    <udam:RecordState IsInRecordView="False" RequiredFieldCount="1">
+                      <udam:RecordState.SelectedFields>
+                        <scg:List x:TypeArguments="udam:DynamicEntityField" Capacity="4">
+                          <udam:DynamicEntityField Id="713e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="Status">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:Int32">[CInt(If(TaskAction.Trim().ToLowerInvariant() = "approved", TimeOffStatuses.Approved, TimeOffStatuses.Rejected))]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="723e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="Comment">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(strComment), "No comment provided", strComment.Trim())]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="733e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="ApprovedBy">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">[strApproverEmail]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                          <udam:DynamicEntityField Id="743e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="DecisionDate">
+                            <udam:DynamicEntityField.ArgumentValue>
+                              <InArgument x:TypeArguments="x:String">[Date.Today.ToString("yyyy-MM-dd")]</InArgument>
+                            </udam:DynamicEntityField.ArgumentValue>
+                          </udam:DynamicEntityField>
+                        </scg:List>
+                      </udam:RecordState.SelectedFields>
+                    </udam:RecordState>
+                  </uda:UpdateEntityRecord.State>
+                </uda:UpdateEntityRecord>
                 <ui:SetTransactionStatus ContinueOnError="{x:Null}" Reason="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Close request as successful" ErrorType="Business" sap2010:WorkflowViewState.IdRef="SetTransactionStatus_2" Status="Successful" TransactionItem="[TransactionItem]">
                   <ui:SetTransactionStatus.Analytics>
                     <scg:Dictionary x:TypeArguments="x:String, InArgument" />

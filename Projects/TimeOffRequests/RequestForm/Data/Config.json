@@ -2,9 +2,6 @@
   "Settings": {
     "OrchestratorFolder": "Development",
     "QueueName": "timeOffQueue",
-    "EmployeesSheet": "Employees",
-    "RequestsSheet": "TimeOffRequests",
-    "ApprovedStatus": "Approved",
     "HighPriorityLeaveTypes": "sick,emergency",
     "MaxDaysPerRequest": 90
   }

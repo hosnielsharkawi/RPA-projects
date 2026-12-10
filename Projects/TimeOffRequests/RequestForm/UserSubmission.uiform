@@ -108,32 +108,11 @@
                 "components": [
                   {
                     "label": "Department",
-                    "widget": "choicesjs",
-                    "customClass": "department",
-                    "uniqueOptions": true,
-                    "tableView": true,
-                    "data": {
-                      "values": [
-                        {
-                          "label": "IT",
-                          "value": "it"
-                        },
-                        {
-                          "label": "Sales",
-                          "value": "sales"
-                        },
-                        {
-                          "label": "HR",
-                          "value": "hr"
-                        }
-                      ]
-                    },
-                    "validate": {
-                      "required": true
-                    },
                     "key": "department",
-                    "type": "select",
-                    "input": true
+                    "tableView": true,
+                    "input": true,
+                    "type": "textfield",
+                    "disabled": true
                   }
                 ],
                 "width": 6,
@@ -171,6 +150,10 @@
                         {
                           "label": "Emergency",
                           "value": "emergency"
+                        },
+                        {
+                          "label": "Other",
+                          "value": "other"
                         }
                       ]
                     },
@@ -325,7 +308,7 @@
             "keyModified": true
           },
           {
-            "label": "Reason",
+            "label": "Reason (for Other leave)",
             "tableView": true,
             "validate": {
               "required": true,
@@ -335,7 +318,13 @@
             "key": "reason",
             "customConditional": "show = data.leaveType === 'sick' || data.leaveType === 'emergency';",
             "type": "textarea",
-            "input": true
+            "input": true,
+            "conditional": {
+              "show": true,
+              "when": "leaveType",
+              "eq": "other"
+            },
+            "clearOnHide": true
           }
         ]
       },

@@ -1,0 +1,146 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_SaveRequest" sap2010:WorkflowViewState.IdRef="Workflows_SaveRequest_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:local="clr-namespace:TimeOffRequestForm;assembly=DataService.TimeOffRequestForm" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:uda="clr-namespace:UiPath.DataService.Activities;assembly=UiPath.DataService.Activities.Core" xmlns:udam="clr-namespace:UiPath.DataService.Activities.Models;assembly=UiPath.DataService.Activities.Core" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Employee" Type="InArgument(local:TimeOffEmployees)" />
+    <x:Property sap2010:Annotation.AnnotationText="Readable request number, e.g. TO-2026-1A2B3C4D." Name="in_strRequestID" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Leave type from the form (annual, sick, casual, unpaid, emergency, other)." Name="in_strLeaveType" Type="InArgument(x:String)" />
+    <x:Property Name="in_dtStartDate" Type="InArgument(s:DateTime)" />
+    <x:Property Name="in_dtEndDate" Type="InArgument(s:DateTime)" />
+    <x:Property Name="in_dblDaysCount" Type="InArgument(x:Double)" />
+    <x:Property Name="in_strReason" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Id of the new TimeOffRequests record (sent with the queue item so the approval can update it)." Name="out_guidRecordId" Type="OutArgument(s:Guid)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.DataService.Activities</x:String>
+      <x:String>UiPath.DataService.Activities.Models</x:String>
+      <x:String>UiPath.DataService.Definition</x:String>
+      <x:String>TimeOffRequestForm</x:String>
+      <x:String>System.Windows.Markup</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>PresentationFramework</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Activities.Core</AssemblyReference>
+      <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
+      <AssemblyReference>DataService.TimeOffRequestForm</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>WindowsBase</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Saves the request in the TimeOffRequests entity with Status = Pending, so it counts against the balance straight away. The approval process later updates the same record with the decision." DisplayName="Save Request" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="local:TimeOffLeaveTypes" Name="enumLeaveType" />
+      <Variable x:TypeArguments="local:TimeOffRequests" Name="newRequest" />
+    </Sequence.Variables>
+    <Assign DisplayName="Read leave type" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="local:TimeOffLeaveTypes">[enumLeaveType]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="local:TimeOffLeaveTypes">[CType([Enum].Parse(GetType(TimeOffLeaveTypes), in_strLeaveType.Trim(), True), TimeOffLeaveTypes)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <uda:CreateEntityRecord x:TypeArguments="local:TimeOffRequests" OutputEntity="[newRequest]" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Create Pending request record" EntityId="5c3e46b9-31f4-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputEntityInFieldView="[New TimeOffRequests() With {.RequestID = in_strRequestID, .Employee = New TimeOffEmployees() With {.Id = in_Employee.Id}, .Department = in_Employee.Department, .LeaveType = enumLeaveType, .RequestDate = Date.Today, .StartDate = in_dtStartDate.Date, .EndDate = in_dtEndDate.Date, .LeaveYear = CDec(in_dtStartDate.Year), .TotalDays = CDec(in_dblDaysCount), .Reason = If(String.IsNullOrWhiteSpace(in_strReason), Nothing, in_strReason.Trim()), .Status = TimeOffStatuses.Pending}]" IsInRecordView="[False]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateEntityRecord`1_1">
+      <uda:CreateEntityRecord.State>
+        <udam:RecordState IsInRecordView="False" RequiredFieldCount="8">
+          <udam:RecordState.SelectedFields>
+            <scg:List x:TypeArguments="udam:DynamicEntityField" Capacity="12">
+              <udam:DynamicEntityField Id="663e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="RequestID">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[in_strRequestID]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="673e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="Employee">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[in_Employee.Id.ToString()]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="693e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="Department">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:Int32">[CInt(in_Employee.Department.GetValueOrDefault())]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6a3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="LeaveType">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:Int32">[CInt(enumLeaveType)]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6b3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="RequestDate">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[Date.Today.ToString("yyyy-MM-dd")]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6c3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="StartDate">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[in_dtStartDate.ToString("yyyy-MM-dd")]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6d3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="EndDate">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[in_dtEndDate.ToString("yyyy-MM-dd")]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6e3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="LeaveYear">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:Decimal">[CDec(in_dtStartDate.Year)]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="6f3e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="TotalDays">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:Decimal">[CDec(in_dblDaysCount)]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="703e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="False" Name="Reason">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_strReason), Nothing, in_strReason.Trim())]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+              <udam:DynamicEntityField Id="713e46b9-31f4-f111-91f2-000d3ab0541e" IsRequired="True" Name="Status">
+                <udam:DynamicEntityField.ArgumentValue>
+                  <InArgument x:TypeArguments="x:Int32">[CInt(TimeOffStatuses.Pending)]</InArgument>
+                </udam:DynamicEntityField.ArgumentValue>
+              </udam:DynamicEntityField>
+            </scg:List>
+          </udam:RecordState.SelectedFields>
+        </udam:RecordState>
+      </uda:CreateEntityRecord.State>
+    </uda:CreateEntityRecord>
+    <Assign DisplayName="Return the record Id" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:Guid">[out_guidRecordId]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:Guid">[newRequest.Id]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log request saved" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Request &quot; &amp; in_strRequestID &amp; &quot; saved as Pending (record &quot; &amp; out_guidRecordId.ToString() &amp; &quot;).&quot;]" />
+  </Sequence>
+</Activity>
