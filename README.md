@@ -41,14 +41,7 @@ Two robots that handle leave requests from the form to the manager's decision.
 
 [Project details](Projects/TimeOffRequests)
 
-### 4. Client Security Hash
-`UiPath` `C# coded workflow`
-
-Gets client data from the ACME System 1 portal and creates a SHA1 hash for each client. The hashing runs in a C# coded workflow for speed. Business and system errors are logged to Excel, and a failure sends an alert email.
-
-[Project folder](Projects/acmeCalculateClientSecurityHash)
-
-### 5. Yearly Vendor Report
+### 4. Yearly Vendor Report
 `UiPath` `Excel`
 
 Downloads the monthly vendor reports from ACME System 1 for the months you choose, merges them into one `CID-Yearlyreport.xlsx`, uploads it back, and deletes the monthly files.
