@@ -42,11 +42,15 @@ Two robots that handle leave requests from the form to the manager's decision.
 [Project details](Projects/TimeOffRequests)
 
 ### 4. Yearly Vendor Report
-`UiPath` `Excel`
+`REFramework` `Orchestrator Queues` `UI Automation` `Excel` · *UiPath Automation Developer Professional certification project*
 
-Downloads the monthly vendor reports from ACME System 1 for the months you choose, merges them into one `CID-Yearlyreport.xlsx`, uploads it back, and deletes the monthly files.
+Two robots that build each client's yearly report in ACME System 1, from the open work item to the uploaded file.
 
-[Project folder](Projects/GenerateYearlyReport)
+- **Dispatcher:** reads every page of the Work Items table and queues one item per open WI4 client. The queue uses the work item ID as a unique reference, so no client is queued twice.
+- **Performer:** downloads the client's twelve monthly reports, merges them into one Excel file, uploads it and closes the work item with the confirmation hash. A month without a report is logged and skipped; a client with no reports ends as a Business Exception instead of being marked done.
+- **Result:** about 2–3 minutes per client with no manual steps, and every run leaves a copy of the yearly report.
+
+[Project details](Projects/GenerateYearlyReport)
 
 ## Certificates
 In the [Certifications](Certifications) folder:
