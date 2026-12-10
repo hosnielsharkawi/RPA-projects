@@ -100,7 +100,6 @@
       <AssemblyReference>NPOI.Core</AssemblyReference>
       <AssemblyReference>System.Collections</AssemblyReference>
       <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
-      <AssemblyReference>PerformerfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="openBrowser" sap:VirtualizedContainerService.HintSize="1160.4,2248.8" sap2010:WorkflowViewState.IdRef="Sequence_1">

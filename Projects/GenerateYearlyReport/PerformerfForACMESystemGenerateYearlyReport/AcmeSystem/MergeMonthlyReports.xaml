@@ -1,0 +1,112 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="AcmeSystem_MergeMonthlyReports" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property sap2010:Annotation.AnnotationText="Monthly CSV reports of one client, in month order (January first)." Name="in_listMonthFiles" Type="InArgument(scg:List(x:String))" />
+    <x:Property sap2010:Annotation.AnnotationText="Full path of the yearly Excel file to create." Name="in_strOutputFile" Type="InArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.CSV.Activities</x:String>
+      <x:String>UiPath.Excel.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Reads each monthly CSV in order, appends its rows to one table and deletes the CSV, then writes the table to the yearly Excel file (sheet YearlyReport, with headers)." DisplayName="Merge monthly reports" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_Yearly" />
+    </Sequence.Variables>
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="For each monthly report" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[in_listMonthFiles]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="strMonthFile" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Sequence.Variables>
+              <Variable x:TypeArguments="sd:DataTable" Name="dt_Month" />
+            </Sequence.Variables>
+            <ui:ReadCsvFile PathResource="{x:Null}" DataTable="[dt_Month]" Delimitator="Comma" DelimitatorForViewModel="Comma" DisplayName="Read the monthly CSV" FilePath="[strMonthFile]" IncludeColumnNames="True" sap2010:WorkflowViewState.IdRef="ReadCsvFile_1" />
+            <If Condition="[dt_Yearly Is Nothing]" DisplayName="If this is the first month" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <Assign DisplayName="Start the yearly table with this month" sap2010:WorkflowViewState.IdRef="Assign_1">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="sd:DataTable">[dt_Yearly]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="sd:DataTable">[dt_Month.Copy()]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+              <If.Else>
+                <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                  <ui:MergeDataTable DisplayName="Append this month to the yearly table" MissingSchemaAction="Add" sap2010:WorkflowViewState.IdRef="MergeDataTable_1">
+                    <ui:MergeDataTable.Source>
+                      <InArgument x:TypeArguments="sd:DataTable">[dt_Month]</InArgument>
+                    </ui:MergeDataTable.Source>
+                    <ui:MergeDataTable.Destination>
+                      <InOutArgument x:TypeArguments="sd:DataTable">[dt_Yearly]</InOutArgument>
+                    </ui:MergeDataTable.Destination>
+                  </ui:MergeDataTable>
+                </Sequence>
+              </If.Else>
+            </If>
+            <ui:DeleteFileX DisplayName="Delete the monthly CSV" Path="[strMonthFile]" sap2010:WorkflowViewState.IdRef="DeleteFileX_1" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <If Condition="[dt_Yearly Is Nothing OrElse dt_Yearly.Rows.Count = 0]" DisplayName="If the monthly reports have no rows" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Throw DisplayName="Throw empty reports" Exception="[New BusinessRuleException(&quot;The downloaded monthly reports contain no rows, so there is nothing to upload.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[File.Exists(in_strOutputFile)]" DisplayName="If an old yearly file exists" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <ui:DeleteFileX DisplayName="Delete the old yearly file" Path="[in_strOutputFile]" sap2010:WorkflowViewState.IdRef="DeleteFileX_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:WriteRange AddHeaders="True" DataTable="[dt_Yearly]" DisplayName="Write the yearly report" SheetName="YearlyReport" StartingCell="A1" sap2010:WorkflowViewState.IdRef="WriteRange_1" WorkbookPath="[in_strOutputFile]" />
+    <ui:LogMessage DisplayName="Log yearly report written" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Yearly report written: &quot; &amp; dt_Yearly.Rows.Count.ToString &amp; &quot; row(s) from &quot; &amp; in_listMonthFiles.Count.ToString &amp; &quot; month(s) to &quot; &amp; in_strOutputFile]" />
+  </Sequence>
+</Activity>

@@ -98,7 +98,6 @@
       <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
       <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
       <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
-      <AssemblyReference>PerformerfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
       <AssemblyReference>UiPath.Excel.Activities.Design</AssemblyReference>
       <AssemblyReference>System.Console</AssemblyReference>
       <AssemblyReference>System.Configuration.ConfigurationManager</AssemblyReference>
@@ -186,9 +185,9 @@
                 <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="e3d6689f-7259-40fe-8b90-10f918c5c76a" ContentHash="gNLfbvh9x06JVOnK_trDUw" DesignTimeRectangle="326, 698, 149, 43" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='buttonUpload' tag='BUTTON' /&gt;" Guid="6c5192bf-1b31-47da-9827-bb716f9d0957" InformativeScreenshot="1031c03e76b577facb6b28df4cc36f4a.png" Reference="HwkijUt3IkKlwyshYzTYCA/-j3Nvq3dG0CAj_eovKnKjw" ScopeSelectorArgument="&lt;html app='msedge.exe' title='ACME System 1 - Upload Yearly Report' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
               </uix:NClick.Target>
             </uix:NClick>
-            <uix:NGetText DisplayName="Get Hash Text" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" TextString="[out_HashText]" Version="V5">
+            <uix:NGetText DisplayName="Get the upload confirmation hash" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" TextString="[out_HashText]" Version="V5">
               <uix:NGetText.Target>
-                <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="b47888cb-37bf-4898-a6dc-ea65be25c410" ContentHash="-edz3e-JVEGU7Ge0EY0y5A" CvType="AnyWordGroup" DesignTimeRectangle="697, 182, 278, 16" ElementType="Text" ElementVisibilityArgument="Interactive" Guid="7aea5dab-58d1-4978-8a45-89d11d7c2758" InformativeScreenshot="349174119b497eda9207c3c3a90145ec.png" Reference="HwkijUt3IkKlwyshYzTYCA/u71pjCB9QkSMWlccDrT-4Q" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='Chrome_WidgetWin_1' title='ACME System 1 - Upload Yearly Report and 1 more page - Hosny_del*' /&gt;" SearchSteps="CV" TargetType="ComputerVisionBased" Version="V6" WaitForReadyArgument="Interactive">
+                <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="b47888cb-37bf-4898-a6dc-ea65be25c410" ContentHash="-edz3e-JVEGU7Ge0EY0y5A" CvType="AnyWordGroup" DesignTimeRectangle="697, 182, 278, 16" ElementType="Text" ElementVisibilityArgument="Interactive" Guid="7aea5dab-58d1-4978-8a45-89d11d7c2758" InformativeScreenshot="349174119b497eda9207c3c3a90145ec.png" Reference="HwkijUt3IkKlwyshYzTYCA/u71pjCB9QkSMWlccDrT-4Q" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='Chrome_WidgetWin_1' title='ACME System 1 - Upload Yearly Report and 1 more page - *' /&gt;" SearchSteps="CV" TargetType="ComputerVisionBased" Version="V6" WaitForReadyArgument="Interactive">
                   <uix:TargetAnchorable.Anchors>
                     <scg:List x:TypeArguments="uix:ITarget" Capacity="1">
                       <uix:Target CVScreenId="b47888cb-37bf-4898-a6dc-ea65be25c410" CvTextArea="700, 159, 302, 20" CvTextArgument="Report was uploaded - confirmation id is" CvType="Text" DesignTimeRectangle="700, 159, 302, 21" ElementType="Text" Guid="faff5c29-068f-4523-acd7-1505abd0726c" SearchSteps="CV" TargetType="ComputerVisionBased" />
@@ -197,6 +196,13 @@
                 </uix:TargetAnchorable>
               </uix:NGetText.Target>
             </uix:NGetText>
+            <If Condition="[String.IsNullOrWhiteSpace(out_HashText)]" DisplayName="If ACME returned no hash" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                  <Throw DisplayName="Throw upload not confirmed" Exception="[New System.Exception(&quot;The yearly report was submitted but ACME returned no confirmation hash.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+                </Sequence>
+              </If.Then>
+            </If>
             <uix:NGoToUrl DisplayName="Go To URL -  WorkItem" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="NGoToUrl_1" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" Url="[in_Config(&quot;acmeWorkItemUrl&quot;).ToString &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString]" Version="V5" />
           </Sequence>
         </ActivityAction>

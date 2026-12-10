@@ -104,7 +104,6 @@
       <AssemblyReference>System.Collections</AssemblyReference>
       <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
       <AssemblyReference>System.Linq.Expressions</AssemblyReference>
-      <AssemblyReference>PerformerfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="UpdateClientWorkItem" sap:VirtualizedContainerService.HintSize="1160.4,1516" sap2010:WorkflowViewState.IdRef="Sequence_1">

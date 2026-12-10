@@ -93,7 +93,6 @@
       <AssemblyReference>System.Collections</AssemblyReference>
       <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
       <AssemblyReference>System.Linq.Expressions</AssemblyReference>
-      <AssemblyReference>DispatcherfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="CloseBrowser" sap:VirtualizedContainerService.HintSize="1160.4,758.4" sap2010:WorkflowViewState.IdRef="Sequence_1">

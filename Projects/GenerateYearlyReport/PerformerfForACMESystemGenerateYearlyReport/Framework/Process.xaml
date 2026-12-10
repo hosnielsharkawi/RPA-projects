@@ -92,13 +92,12 @@
       <AssemblyReference>NPOI.Core</AssemblyReference>
       <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
       <AssemblyReference>System.Linq.Expressions</AssemblyReference>
-      <AssemblyReference>PerformerfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
   <Sequence sap2010:Annotation.AnnotationText="Invoke major steps of the business process, which are usually implemented by multiple subworkflows.&#xA;&#xA;If a BusinessRuleException is thrown, the transaction is skipped. &#xA;If another kind of exception occurs, the current transaction can be retried. " DisplayName="Process" sap:VirtualizedContainerService.HintSize="1160.4,1153.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="strYearlyReportPath" />
-      <Variable x:TypeArguments="x:String" Name="strHastText" />
+      <Variable x:TypeArguments="x:String" Name="strHashText" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -106,50 +105,38 @@
         <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log Message Process Start" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="NavToReports - Invoke Workflow File (AcmeSystem\NavToReports.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="AcmeSystem\DownloadMonthlyReport.xaml">
+    <ui:LogMessage DisplayName="Log client started" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Generating the &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot; yearly report for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString &amp; &quot; (work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot;)&quot;]" />
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="DownloadMonthlyReport - Invoke Workflow File (AcmeSystem\DownloadMonthlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="AcmeSystem\DownloadMonthlyReport.xaml">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
         <OutArgument x:TypeArguments="x:String" x:Key="out_YearlyReportPath">[strYearlyReportPath]</OutArgument>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <If Condition="[strYearlyReportPath is Nothing]" DisplayName="If No Reports have been downloaded" sap:VirtualizedContainerService.HintSize="451.2,271.2" sap2010:WorkflowViewState.IdRef="If_1">
-      <If.Then>
-        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,108" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <sap:WorkflowViewStateService.ViewState>
-            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-            </scg:Dictionary>
-          </sap:WorkflowViewStateService.ViewState>
-          <ui:Return sap:VirtualizedContainerService.HintSize="416,48" sap2010:WorkflowViewState.IdRef="Return_1" />
-        </Sequence>
-      </If.Then>
-      <If.Else>
-        <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="449.6,24.8" sap2010:WorkflowViewState.IdRef="Sequence_3">
-          <sap:WorkflowViewStateService.ViewState>
-            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-              <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              <x:Boolean x:Key="IsPinned">False</x:Boolean>
-            </scg:Dictionary>
-          </sap:WorkflowViewStateService.ViewState>
-        </Sequence>
-      </If.Else>
-    </If>
     <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UploadYearlyReport - Invoke Workflow File (AcmeSystem\UploadYearlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="AcmeSystem\UploadYearlyReport.xaml">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
         <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_HashText">[strHastText]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_HashText">[strHashText]</OutArgument>
         <InArgument x:TypeArguments="x:String" x:Key="in_YearlyReportPath">[strYearlyReportPath]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
     <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UpdateClientWorkItem - Invoke Workflow File (AcmeSystem\UpdateClientWorkItem.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="AcmeSystem\UpdateClientWorkItem.xaml">
       <ui:InvokeWorkflowFile.Arguments>
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_HashText">[strHastText]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_HashText">[strHashText]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
     </ui:InvokeWorkflowFile>
-    <ui:Comment DisplayName="Comment (placeholder)" sap:VirtualizedContainerService.HintSize="451.2,79.2" sap2010:WorkflowViewState.IdRef="Comment_1" Text="//  Invoke steps of the process" />
+    <If sap2010:Annotation.AnnotationText="OutputFolder in Config is relative to the project folder (default Data\Output), so the copy follows the project if it is moved. Leave it empty to keep no copy." Condition="[in_Config.ContainsKey(&quot;OutputFolder&quot;) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" DisplayName="If a copy of the yearly report should be kept" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the output folder" Path="[Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+          <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" DisplayName="Copy the yearly report to the output folder" Overwrite="True" Path="[strYearlyReportPath]" sap2010:WorkflowViewState.IdRef="CopyFile_1" />
+          <ui:LogMessage DisplayName="Log yearly report copy saved" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Copy of the yearly report saved to &quot; &amp; Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:DeleteFolderX DisplayName="Delete the client's temporary files" Path="[Path.GetDirectoryName(strYearlyReportPath)]" Recursive="True" sap2010:WorkflowViewState.IdRef="DeleteFolderX_1" />
+    <ui:LogMessage DisplayName="Log client completed" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot; completed for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString]" />
   </Sequence>
 </Activity>

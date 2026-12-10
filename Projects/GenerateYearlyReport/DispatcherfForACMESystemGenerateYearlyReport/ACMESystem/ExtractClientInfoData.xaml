@@ -47,6 +47,7 @@
       <x:String>UiPath.DataTableUtilities</x:String>
       <x:String>System.Linq.Expressions</x:String>
       <x:String>UiPath.UIAutomationNext.Activities.Models</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -104,7 +105,6 @@
       <AssemblyReference>NPOI.Core</AssemblyReference>
       <AssemblyReference>System.Collections</AssemblyReference>
       <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
-      <AssemblyReference>DispatcherfForACMESystemGenerateYearlyReport.Core</AssemblyReference>
       <AssemblyReference>Microsoft.Extensions.DependencyModel</AssemblyReference>
       <AssemblyReference>UiPath.Workflow</AssemblyReference>
     </sco:Collection>
@@ -127,7 +127,7 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[in_dtWorkItemFilterd]" DisplayName="For Each Row in Data Table" sap:VirtualizedContainerService.HintSize="521.6,2061.6" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
+            <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[in_dtWorkItemFilterd]" DisplayName="For each open WI4 work item" sap:VirtualizedContainerService.HintSize="521.6,2061.6" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
               <ui:ForEachRow.Body>
                 <ActivityAction x:TypeArguments="sd:DataRow">
                   <ActivityAction.Argument>
@@ -146,23 +146,60 @@
                         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
-                    <uix:NGoToUrl DisplayName="Go To URL - " sap:VirtualizedContainerService.HintSize="486.4,122.4" sap2010:WorkflowViewState.IdRef="NGoToUrl_1" ScopeIdentifier="5a1bc489-6171-4edb-bff7-e3f65aeb4673" Url="[in_Config(&quot;acmeWorkItemURL&quot;).ToString &amp; Row(&quot;WIID&quot;).ToString]" Version="V5" />
-                    <uix:NGetText DisplayName="Get ClientData" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="486.4,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="5a1bc489-6171-4edb-bff7-e3f65aeb4673" TextString="[strClientData]" Version="V5">
+                    <uix:NGoToUrl DisplayName="Open the work item page" sap:VirtualizedContainerService.HintSize="486.4,122.4" sap2010:WorkflowViewState.IdRef="NGoToUrl_1" ScopeIdentifier="5a1bc489-6171-4edb-bff7-e3f65aeb4673" Url="[in_Config(&quot;acmeWorkItemURL&quot;).ToString &amp; Row(&quot;WIID&quot;).ToString]" Version="V5" />
+                    <uix:NGetText DisplayName="Get the client details text" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="486.4,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="5a1bc489-6171-4edb-bff7-e3f65aeb4673" TextString="[strClientData]" Version="V5">
                       <uix:NGetText.Target>
                         <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/work-items/108104949" ContentHash="tjQT-VxwHUCWK3aZmFxPPA" DesignTimeRectangle="365, 531, 481, 103" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl tag='P' /&gt;" Guid="853b4d27-1827-4e13-b18f-6d6577c8b8a6" InformativeScreenshot="ecd2ded7e78ce06824f09e430654820a.png" Reference="ZWx_c_eSkU-ngsBnYhkSCw/qtNjA_WIJEC6V3E13d7PNg" ScopeSelectorArgument="&lt;html app='msedge.exe' title='ACME System 1 - Work Items' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
                       </uix:NGetText.Target>
                     </uix:NGetText>
-                    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="RegexForClientData - Invoke Workflow File (RegexForClientData.cs)" sap:VirtualizedContainerService.HintSize="486.4,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="ACMESystem\RegexForClientData.cs">
-                      <ui:InvokeWorkflowFile.Arguments>
-                        <InArgument x:TypeArguments="x:String" x:Key="clientInfoText">[strClientData]</InArgument>
-                        <OutArgument x:TypeArguments="x:String" x:Key="ClientTaxID">[strTaxID]</OutArgument>
-                        <OutArgument x:TypeArguments="x:String" x:Key="ClientName">[strName]</OutArgument>
-                        <OutArgument x:TypeArguments="x:String" x:Key="ClientAddress">[strAddress]</OutArgument>
-                        <OutArgument x:TypeArguments="x:String" x:Key="ClientCity">[strCity]</OutArgument>
-                      </ui:InvokeWorkflowFile.Arguments>
-                    </ui:InvokeWorkflowFile>
-                    <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="486.4,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Client found: TaxID=&quot; + strTaxID + &#xA;&quot;, Name=&quot; + strName +&#xA;&quot;, City=&quot; + strCity + &#xA;&quot;, Address=&quot; + strAddress]" />
-                    <TryCatch DisplayName="Try Catch" sap:VirtualizedContainerService.HintSize="486.4,1213.6" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                    <ui:MultipleAssign sap2010:Annotation.AnnotationText="The client details are lines like &quot;TaxID: ...&quot;, &quot;Name: ...&quot;. Each value is read with a regular expression; a missing line gives an empty value." DisplayName="Read TaxID, name, address and city from the client details" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+                      <ui:MultipleAssign.AssignOperations>
+                        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:String">[strTaxID]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:String">[Regex.Match(If(strClientData, String.Empty), "TaxID:\s*([^\r\n]+)").Groups(1).Value.Trim()]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:String">[strName]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:String">[Regex.Match(If(strClientData, String.Empty), "Name:\s*([^\r\n]+)").Groups(1).Value.Trim()]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:String">[strAddress]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:String">[Regex.Match(If(strClientData, String.Empty), "Address:\s*([^\r\n]+)").Groups(1).Value.Trim()]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:String">[strCity]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:String">[Regex.Match(If(strClientData, String.Empty), "City:\s*([^\r\n]+)").Groups(1).Value.Trim()]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                        </scg:List>
+                      </ui:MultipleAssign.AssignOperations>
+                    </ui:MultipleAssign>
+                    <If Condition="[String.IsNullOrWhiteSpace(strTaxID)]" DisplayName="If the work item has no TaxID" sap2010:WorkflowViewState.IdRef="If_2">
+                      <If.Then>
+                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                          <ui:LogMessage DisplayName="Log work item skipped (no TaxID)" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_4" Message="[&quot;Work item &quot; &amp; Row(&quot;WIID&quot;).ToString &amp; &quot; skipped: no TaxID found in the client details.&quot;]" />
+                        </Sequence>
+                      </If.Then>
+                      <If.Else>
+                        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                    <ui:LogMessage DisplayName="Log client found" sap:VirtualizedContainerService.HintSize="486.4,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Client found: WIID=&quot; &amp; Row(&quot;WIID&quot;).ToString &amp; &quot;, TaxID=&quot; &amp; strTaxID &amp; &quot;, Name=&quot; &amp; strName &amp; &quot;, City=&quot; &amp; strCity]" />
+                    <TryCatch DisplayName="Try adding the client to the queue" sap:VirtualizedContainerService.HintSize="486.4,1213.6" sap2010:WorkflowViewState.IdRef="TryCatch_1">
                       <TryCatch.Try>
                         <ui:AddQueueItem TimeoutMS="{x:Null}" DisplayName="Add Queue Item" FolderPath="[in_Config(&quot;OrchestratorQueueFolder&quot;).ToString]" sap:VirtualizedContainerService.HintSize="484.8,194.4" sap2010:WorkflowViewState.IdRef="AddQueueItem_1" Priority="Normal" QueueType="[in_Config(&quot;OrchestratorQueueName&quot;).ToString]" Reference="[Row(&quot;WIID&quot;).ToString]">
                           <ui:AddQueueItem.ItemInformation>
@@ -186,7 +223,7 @@
                                   <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                                 </scg:Dictionary>
                               </sap:WorkflowViewStateService.ViewState>
-                              <If sap2010:Annotation.AnnotationText="If the error is “Duplicate Reference”, this means the item already exists in the Queue." Condition="[exception.Message.Contains(&quot;Duplicate Reference&quot;)]" DisplayName="If duplicate items found." sap:VirtualizedContainerService.HintSize="451.2,682.4" sap2010:WorkflowViewState.IdRef="If_1">
+                              <If sap2010:Annotation.AnnotationText="The queue enforces unique references (Reference = WIID). &quot;Duplicate Reference&quot; means this work item is already queued, so it is skipped; any other error stops the run." Condition="[exception.Message.IndexOf(&quot;Duplicate Reference&quot;, StringComparison.OrdinalIgnoreCase) &gt;= 0]" DisplayName="If the work item is already in the queue" sap:VirtualizedContainerService.HintSize="451.2,682.4" sap2010:WorkflowViewState.IdRef="If_1">
                                 <sap:WorkflowViewStateService.ViewState>
                                   <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                     <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -202,7 +239,7 @@
                                         <x:Boolean x:Key="IsPinned">False</x:Boolean>
                                       </scg:Dictionary>
                                     </sap:WorkflowViewStateService.ViewState>
-                                    <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;No new items found. Exiting Dispatcher.&quot;]" />
+                                    <ui:LogMessage DisplayName="Log work item already queued" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Work item &quot; &amp; Row(&quot;WIID&quot;).ToString &amp; &quot; is already in the queue; skipped.&quot;]" />
                                   </Sequence>
                                 </If.Then>
                                 <If.Else>
@@ -212,8 +249,8 @@
                                         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                                       </scg:Dictionary>
                                     </sap:WorkflowViewStateService.ViewState>
-                                    <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Error" Message="[&quot;Source: &quot; + exception.Source.ToString + Environment.NewLine +&#xA;&quot;Message: &quot; + exception.Message.ToString]" />
-                                    <Rethrow sap:VirtualizedContainerService.HintSize="416,48" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                                    <ui:LogMessage DisplayName="Log queue error" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Error" Message="[&quot;Could not add work item &quot; &amp; Row(&quot;WIID&quot;).ToString &amp; &quot; to the queue: &quot; &amp; exception.Message]" />
+                                    <Rethrow DisplayName="Rethrow queue error" sap:VirtualizedContainerService.HintSize="416,48" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
                                   </Sequence>
                                 </If.Else>
                               </If>
@@ -231,6 +268,9 @@
                         </Sequence>
                       </TryCatch.Finally>
                     </TryCatch>
+                        </Sequence>
+                      </If.Else>
+                    </If>
                   </Sequence>
                 </ActivityAction>
               </ui:ForEachRow.Body>
