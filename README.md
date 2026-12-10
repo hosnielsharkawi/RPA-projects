@@ -34,7 +34,7 @@ Scores each CV against the job description with Gemini and files it.
 
 Two robots that handle leave requests from the form to the manager's decision.
 
-- **RequestForm:** the employee opens a form in UiPath Assistant that already shows their name, department and days left for this year and next, read from Data Service. Requests that are invalid, longer than the limit, or more than the balance are blocked before they are sent.
+- **RequestForm:** the employee opens a form in UiPath Assistant that already shows their name, department and days left for this year and next, read from Data Service. Requests that are invalid, longer than the limit, or more than the balance are blocked, and the employee confirms before anything is sent. Inactive employees cannot book leave.
 - **Pending requests count too:** each request is saved as Pending when it is sent, so its days come off the balance right away and cannot be booked twice.
 - **Approval:** each request becomes an Action Center task for the manager, showing the employee's days left. The decision is saved on the request record in Data Service and the employee gets an email.
 - **Result:** no manual counting of leave days, no lost requests, and a full record of every decision.
