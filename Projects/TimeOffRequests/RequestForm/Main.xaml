@@ -191,6 +191,7 @@
       <Variable x:TypeArguments="x:Double" Name="dblDaysCount" />
       <Variable x:TypeArguments="x:String" Name="strRequestID" />
       <Variable x:TypeArguments="s:Guid" Name="guidRecordId" />
+      <Variable x:TypeArguments="x:String" Name="strConfirm" />
     </Sequence.Variables>
     <TryCatch DisplayName="Try submitting the request" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Try>
@@ -372,6 +373,14 @@
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
                 <Throw DisplayName="Throw not enough days" Exception="[New BusinessRuleException(&quot;You asked for &quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s) but only have &quot; &amp; dblRequestYearBalance.ToString() &amp; &quot; left for &quot; &amp; dtStartDate.Year.ToString() &amp; &quot;. No request was sent.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <ui:MessageBox sap2010:Annotation.AnnotationText="Show Form returns the filled-in values even when the window is closed with X, so the employee confirms before anything is saved." Buttons="YesNo" Caption="Confirm time-off request" ChosenButton="[strConfirm]" DisplayName="Ask employee to confirm" sap2010:WorkflowViewState.IdRef="MessageBox_4" Text="[&quot;Send this request for approval?&quot; &amp; Environment.NewLine &amp; Environment.NewLine &amp; &quot;Leave type: &quot; &amp; Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(strLeaveType) &amp; Environment.NewLine &amp; &quot;From &quot; &amp; dtStartDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; to &quot; &amp; dtEndDate.ToString(&quot;dd-MM-yyyy&quot;) &amp; &quot; (&quot; &amp; dblDaysCount.ToString() &amp; &quot; day(s))&quot;]" />
+          <If Condition="[Not String.Equals(strConfirm, &quot;Yes&quot;, StringComparison.OrdinalIgnoreCase)]" DisplayName="If the employee did not confirm" sap2010:WorkflowViewState.IdRef="If_7">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
+                <Throw DisplayName="Throw not confirmed" Exception="[New BusinessRuleException(&quot;No request was sent.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_7" />
               </Sequence>
             </If.Then>
           </If>

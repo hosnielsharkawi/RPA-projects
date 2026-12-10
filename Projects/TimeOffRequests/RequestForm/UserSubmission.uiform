@@ -308,7 +308,7 @@
             "keyModified": true
           },
           {
-            "label": "Reason (for Other leave)",
+            "label": "Reason",
             "tableView": true,
             "validate": {
               "required": true,
@@ -316,13 +316,13 @@
               "maxLength": 150
             },
             "key": "reason",
-            "customConditional": "show = data.leaveType === 'sick' || data.leaveType === 'emergency';",
+            "customConditional": "show = data.leaveType === 'other' || data.leaveType === 'emergency';",
             "type": "textarea",
             "input": true,
             "conditional": {
-              "show": true,
-              "when": "leaveType",
-              "eq": "other"
+              "show": null,
+              "when": null,
+              "eq": ""
             },
             "clearOnHide": true
           }
