@@ -1,0 +1,90 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="AcmeSystem_AppendJobSummary" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
+    <x:Property sap2010:Annotation.AnnotationText="Successful, Business exception or System exception." Name="in_strStatus" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Reason for a failure (empty when successful)." Name="in_strDetails" Type="InArgument(x:String)" />
+    <x:Property sap2010:Annotation.AnnotationText="Process output data (Nothing when the transaction failed)." Name="in_dictOutput" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.CSV.Activities</x:String>
+      <x:String>UiPath.Excel.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Adds one row for this transaction to the job summary file (Data\Temp\JobRun\Summary.csv). The summary email at the end of the job is built from it." DisplayName="Append to job summary" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="strJobFolder" Default="[Path.GetFullPath(Path.Combine(in_Config(&quot;TempFolder&quot;).ToString, &quot;JobRun&quot;))]" />
+      <Variable x:TypeArguments="x:String" Name="strSummaryFile" />
+      <Variable x:TypeArguments="x:String" Name="strLine" />
+    </Sequence.Variables>
+    <ui:MultipleAssign DisplayName="Build the summary row" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+      <ui:MultipleAssign.AssignOperations>
+        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="2">
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[strSummaryFile]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[Path.Combine(strJobFolder, &quot;Summary.csv&quot;)]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+            <ui:AssignOperation.To>
+              <OutArgument x:TypeArguments="x:String">[strLine]</OutArgument>
+            </ui:AssignOperation.To>
+            <ui:AssignOperation.Value>
+              <InArgument x:TypeArguments="x:String">[String.Join(&quot;,&quot;, New String() {Now.ToString(&quot;yyyy-MM-dd HH:mm:ss&quot;), in_strStatus, If(in_TransactionItem.SpecificContent.ContainsKey(&quot;ClientName&quot;), Convert.ToString(in_TransactionItem.SpecificContent(&quot;ClientName&quot;)), String.Empty), If(in_TransactionItem.SpecificContent.ContainsKey(&quot;ClientTaxID&quot;), Convert.ToString(in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;)), String.Empty), If(in_TransactionItem.SpecificContent.ContainsKey(&quot;WIID&quot;), Convert.ToString(in_TransactionItem.SpecificContent(&quot;WIID&quot;)), String.Empty), If(in_dictOutput IsNot Nothing AndAlso in_dictOutput.ContainsKey(&quot;MonthsIncluded&quot;), Convert.ToString(in_dictOutput(&quot;MonthsIncluded&quot;)), String.Empty), If(in_dictOutput IsNot Nothing AndAlso in_dictOutput.ContainsKey(&quot;MonthsWithoutReport&quot;), Convert.ToString(in_dictOutput(&quot;MonthsWithoutReport&quot;)), String.Empty), If(in_dictOutput IsNot Nothing AndAlso in_dictOutput.ContainsKey(&quot;ConfirmationHash&quot;), Convert.ToString(in_dictOutput(&quot;ConfirmationHash&quot;)), String.Empty), If(in_dictOutput IsNot Nothing AndAlso in_dictOutput.ContainsKey(&quot;YearlyReportFile&quot;), Convert.ToString(in_dictOutput(&quot;YearlyReportFile&quot;)), String.Empty), If(in_strDetails, String.Empty)}.Select(Function(f) &quot;&quot;&quot;&quot; &amp; f.Replace(&quot;&quot;&quot;&quot;, &quot;&quot;&quot;&quot;&quot;&quot;).Replace(vbCr, &quot; &quot;).Replace(vbLf, &quot; &quot;) &amp; &quot;&quot;&quot;&quot;))]</InArgument>
+            </ui:AssignOperation.Value>
+          </ui:AssignOperation>
+        </scg:List>
+      </ui:MultipleAssign.AssignOperations>
+    </ui:MultipleAssign>
+    <If Condition="[Not File.Exists(strSummaryFile)]" DisplayName="If this is the first row of the job" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the job folder" Path="[strJobFolder]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+          <ui:WriteTextFile DisplayName="Write the summary header" FileName="[strSummaryFile]" Text="Time,Status,ClientName,TaxID,WIID,MonthsIncluded,MonthsWithoutReport,ConfirmationHash,YearlyReportFile,Details" sap2010:WorkflowViewState.IdRef="WriteTextFile_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <ui:AppendLine DisplayName="Add the transaction row" FileName="[strSummaryFile]" Text="[strLine]" sap2010:WorkflowViewState.IdRef="AppendLine_1" />
+  </Sequence>
+</Activity>

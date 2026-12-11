@@ -1,0 +1,302 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="AcmeSystem_SendJobSummary" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.CSV.Activities</x:String>
+      <x:String>UiPath.Excel.Activities</x:String>
+      <x:String>System.Windows.Markup</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Xaml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="End of job: merges this job's successful yearly reports into one Excel file (sheet AllClients with TaxID/ClientName/WIID columns, sheet Summary with every transaction), emails it once, then deletes the per-client reports and the job folder so only the combined report is kept. If the email fails, nothing is deleted." DisplayName="Send job summary" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="strJobFolder" Default="[Path.GetFullPath(Path.Combine(in_Config(&quot;TempFolder&quot;).ToString, &quot;JobRun&quot;))]" />
+      <Variable x:TypeArguments="x:String" Name="strSummaryFile" />
+      <Variable x:TypeArguments="x:String" Name="strOutputFolder" />
+      <Variable x:TypeArguments="x:String" Name="strCombinedFile" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_Summary" />
+      <Variable x:TypeArguments="sd:DataTable" Name="dt_AllClients" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="listClientFiles" Default="[New List(Of String)]" />
+      <Variable x:TypeArguments="x:Int32" Name="intSucceeded" />
+      <Variable x:TypeArguments="x:Int32" Name="intFailed" />
+      <Variable x:TypeArguments="x:String" Name="strBody" />
+    </Sequence.Variables>
+    <Assign DisplayName="Set the summary file path" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[strSummaryFile]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[Path.Combine(strJobFolder, &quot;Summary.csv&quot;)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[Not File.Exists(strSummaryFile)]" DisplayName="If no transaction ran in this job" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:LogMessage DisplayName="Log nothing to report" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;No transactions in this job; no summary email.&quot;]" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <ui:ReadCsvFile PathResource="{x:Null}" DataTable="[dt_Summary]" Delimitator="Comma" DelimitatorForViewModel="Comma" DisplayName="Read the job summary" FilePath="[strSummaryFile]" IncludeColumnNames="True" sap2010:WorkflowViewState.IdRef="ReadCsvFile_1" />
+          <ui:MultipleAssign DisplayName="Set the output folder and the counts" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+            <ui:MultipleAssign.AssignOperations>
+              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[strOutputFolder]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[Path.GetFullPath(If(String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), &quot;Data\Output&quot;, Convert.ToString(in_Config(&quot;OutputFolder&quot;))))]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Int32">[intSucceeded]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Int32">[dt_Summary.Select(&quot;Status = 'Successful'&quot;).Length]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:Int32">[intFailed]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:Int32">[dt_Summary.Rows.Count - dt_Summary.Select(&quot;Status = 'Successful'&quot;).Length]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                  <ui:AssignOperation.To>
+                    <OutArgument x:TypeArguments="x:String">[strCombinedFile]</OutArgument>
+                  </ui:AssignOperation.To>
+                  <ui:AssignOperation.Value>
+                    <InArgument x:TypeArguments="x:String">[Path.Combine(Path.GetFullPath(If(String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), &quot;Data\Output&quot;, Convert.ToString(in_Config(&quot;OutputFolder&quot;)))), &quot;ACME-Yearly-Reports-&quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot;-&quot; &amp; Now.ToString(&quot;yyyyMMdd-HHmm&quot;) &amp; &quot;.xlsx&quot;)]</InArgument>
+                  </ui:AssignOperation.Value>
+                </ui:AssignOperation>
+              </scg:List>
+            </ui:MultipleAssign.AssignOperations>
+          </ui:MultipleAssign>
+          <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[dt_Summary]" DisplayName="For each transaction in the summary" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
+            <ui:ForEachRow.Body>
+              <ActivityAction x:TypeArguments="sd:DataRow">
+                <ActivityAction.Argument>
+                  <DelegateInArgument x:TypeArguments="sd:DataRow" Name="rowSummary" />
+                </ActivityAction.Argument>
+                <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                  <Sequence.Variables>
+                    <Variable x:TypeArguments="x:String" Name="strClientFile" />
+                    <Variable x:TypeArguments="sd:DataTable" Name="dt_Client" />
+                  </Sequence.Variables>
+                  <Assign DisplayName="Set the client's report path" sap2010:WorkflowViewState.IdRef="Assign_2">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[strClientFile]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[Path.Combine(strOutputFolder, rowSummary(&quot;YearlyReportFile&quot;).ToString)]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <If Condition="[rowSummary(&quot;Status&quot;).ToString = &quot;Successful&quot; AndAlso Not String.IsNullOrWhiteSpace(rowSummary(&quot;YearlyReportFile&quot;).ToString) AndAlso File.Exists(strClientFile)]" DisplayName="If the client succeeded and its report exists" sap2010:WorkflowViewState.IdRef="If_2">
+                    <If.Then>
+                      <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                        <ui:ReadRange DataTable="[dt_Client]" DisplayName="Read the client's yearly report" Range="A1" SheetName="YearlyReport" sap2010:WorkflowViewState.IdRef="ReadRange_1" WorkbookPath="[strClientFile]" AddHeaders="True" />
+                        <InvokeMethod DisplayName="Add the WIID column" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_1">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumnCollection">[dt_Client.Columns]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:String">WIID</InArgument>
+                          <InArgument x:TypeArguments="s:Type">[GetType(System.String)]</InArgument>
+                        </InvokeMethod>
+                        <InvokeMethod DisplayName="Add the TaxID column" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_2">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumnCollection">[dt_Client.Columns]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:String">TaxID</InArgument>
+                          <InArgument x:TypeArguments="s:Type">[GetType(System.String)]</InArgument>
+                        </InvokeMethod>
+                        <InvokeMethod DisplayName="Add the ClientName column" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_3">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumnCollection">[dt_Client.Columns]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:String">ClientName</InArgument>
+                          <InArgument x:TypeArguments="s:Type">[GetType(System.String)]</InArgument>
+                        </InvokeMethod>
+                        <InvokeMethod DisplayName="Move ClientName first" MethodName="SetOrdinal" sap2010:WorkflowViewState.IdRef="InvokeMethod_4">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumn">[dt_Client.Columns(&quot;ClientName&quot;)]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:Int32">0</InArgument>
+                        </InvokeMethod>
+                        <InvokeMethod DisplayName="Move TaxID second" MethodName="SetOrdinal" sap2010:WorkflowViewState.IdRef="InvokeMethod_5">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumn">[dt_Client.Columns(&quot;TaxID&quot;)]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:Int32">1</InArgument>
+                        </InvokeMethod>
+                        <InvokeMethod DisplayName="Move WIID third" MethodName="SetOrdinal" sap2010:WorkflowViewState.IdRef="InvokeMethod_6">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="sd:DataColumn">[dt_Client.Columns(&quot;WIID&quot;)]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:Int32">2</InArgument>
+                        </InvokeMethod>
+                        <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[dt_Client]" DisplayName="For each report row of the client" sap2010:WorkflowViewState.IdRef="ForEachRow_2">
+                          <ui:ForEachRow.Body>
+                            <ActivityAction x:TypeArguments="sd:DataRow">
+                              <ActivityAction.Argument>
+                                <DelegateInArgument x:TypeArguments="sd:DataRow" Name="rowReport" />
+                              </ActivityAction.Argument>
+                              <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                                <ui:MultipleAssign DisplayName="Fill the client columns" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+                                  <ui:MultipleAssign.AssignOperations>
+                                    <scg:List x:TypeArguments="ui:AssignOperation" Capacity="3">
+                                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+                                        <ui:AssignOperation.To>
+                                          <OutArgument x:TypeArguments="x:Object">[rowReport(&quot;ClientName&quot;)]</OutArgument>
+                                        </ui:AssignOperation.To>
+                                        <ui:AssignOperation.Value>
+                                          <InArgument x:TypeArguments="x:Object">[rowSummary(&quot;ClientName&quot;).ToString]</InArgument>
+                                        </ui:AssignOperation.Value>
+                                      </ui:AssignOperation>
+                                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+                                        <ui:AssignOperation.To>
+                                          <OutArgument x:TypeArguments="x:Object">[rowReport(&quot;TaxID&quot;)]</OutArgument>
+                                        </ui:AssignOperation.To>
+                                        <ui:AssignOperation.Value>
+                                          <InArgument x:TypeArguments="x:Object">[rowSummary(&quot;TaxID&quot;).ToString]</InArgument>
+                                        </ui:AssignOperation.Value>
+                                      </ui:AssignOperation>
+                                      <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_7">
+                                        <ui:AssignOperation.To>
+                                          <OutArgument x:TypeArguments="x:Object">[rowReport(&quot;WIID&quot;)]</OutArgument>
+                                        </ui:AssignOperation.To>
+                                        <ui:AssignOperation.Value>
+                                          <InArgument x:TypeArguments="x:Object">[rowSummary(&quot;WIID&quot;).ToString]</InArgument>
+                                        </ui:AssignOperation.Value>
+                                      </ui:AssignOperation>
+                                    </scg:List>
+                                  </ui:MultipleAssign.AssignOperations>
+                                </ui:MultipleAssign>
+                              </Sequence>
+                            </ActivityAction>
+                          </ui:ForEachRow.Body>
+                        </ui:ForEachRow>
+                        <If Condition="[dt_AllClients Is Nothing]" DisplayName="If this is the first client" sap2010:WorkflowViewState.IdRef="If_3">
+                          <If.Then>
+                            <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                              <Assign DisplayName="Start the combined table" sap2010:WorkflowViewState.IdRef="Assign_3">
+                                <Assign.To>
+                                  <OutArgument x:TypeArguments="sd:DataTable">[dt_AllClients]</OutArgument>
+                                </Assign.To>
+                                <Assign.Value>
+                                  <InArgument x:TypeArguments="sd:DataTable">[dt_Client.Copy()]</InArgument>
+                                </Assign.Value>
+                              </Assign>
+                            </Sequence>
+                          </If.Then>
+                          <If.Else>
+                            <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                              <ui:MergeDataTable DisplayName="Append the client to the combined table" MissingSchemaAction="Add" sap2010:WorkflowViewState.IdRef="MergeDataTable_1">
+                                <ui:MergeDataTable.Source>
+                                  <InArgument x:TypeArguments="sd:DataTable">[dt_Client]</InArgument>
+                                </ui:MergeDataTable.Source>
+                                <ui:MergeDataTable.Destination>
+                                  <InOutArgument x:TypeArguments="sd:DataTable">[dt_AllClients]</InOutArgument>
+                                </ui:MergeDataTable.Destination>
+                              </ui:MergeDataTable>
+                            </Sequence>
+                          </If.Else>
+                        </If>
+                        <InvokeMethod DisplayName="Remember the client's report" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_7">
+                          <InvokeMethod.TargetObject>
+                            <InArgument x:TypeArguments="scg:List(x:String)">[listClientFiles]</InArgument>
+                          </InvokeMethod.TargetObject>
+                          <InArgument x:TypeArguments="x:String">[strClientFile]</InArgument>
+                        </InvokeMethod>
+                      </Sequence>
+                    </If.Then>
+                  </If>
+                </Sequence>
+              </ActivityAction>
+            </ui:ForEachRow.Body>
+          </ui:ForEachRow>
+          <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the output folder" Path="[strOutputFolder]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+          <If Condition="[dt_AllClients IsNot Nothing]" DisplayName="If any client succeeded" sap2010:WorkflowViewState.IdRef="If_4">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                <ui:WriteRange AddHeaders="True" DataTable="[dt_AllClients]" DisplayName="Write the AllClients sheet" SheetName="AllClients" StartingCell="A1" sap2010:WorkflowViewState.IdRef="WriteRange_1" WorkbookPath="[strCombinedFile]" />
+              </Sequence>
+            </If.Then>
+          </If>
+          <ui:WriteRange AddHeaders="True" DataTable="[dt_Summary]" DisplayName="Write the Summary sheet" SheetName="Summary" StartingCell="A1" sap2010:WorkflowViewState.IdRef="WriteRange_2" WorkbookPath="[strCombinedFile]" />
+          <Assign DisplayName="Build the email body" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[strBody]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[&quot;Hello,&quot; &amp; vbCrLf &amp; vbCrLf &amp; &quot;ACME yearly reports &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot;: &quot; &amp; intSucceeded.ToString &amp; &quot; succeeded, &quot; &amp; intFailed.ToString &amp; &quot; failed.&quot; &amp; vbCrLf &amp; vbCrLf &amp; String.Join(vbCrLf, dt_Summary.Rows.Cast(Of System.Data.DataRow)().Select(Function(r) &quot;- &quot; &amp; r(&quot;ClientName&quot;).ToString &amp; &quot; (&quot; &amp; r(&quot;TaxID&quot;).ToString &amp; &quot;, WIID &quot; &amp; r(&quot;WIID&quot;).ToString &amp; &quot;): &quot; &amp; r(&quot;Status&quot;).ToString &amp; If(r(&quot;Status&quot;).ToString = &quot;Successful&quot;, &quot;, &quot; &amp; r(&quot;MonthsIncluded&quot;).ToString &amp; &quot; months, no report: &quot; &amp; r(&quot;MonthsWithoutReport&quot;).ToString, &quot; - &quot; &amp; r(&quot;Details&quot;).ToString))) &amp; vbCrLf &amp; vbCrLf &amp; &quot;The combined report is attached (sheets AllClients and Summary).&quot;]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="SendEmail - Invoke Workflow File (AcmeSystem\SendEmail.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="AcmeSystem\SendEmail.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strTo">[in_Config(&quot;ReportEmail&quot;).ToString]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strSubject">[&quot;ACME yearly reports &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot; - &quot; &amp; intSucceeded.ToString &amp; &quot; succeeded, &quot; &amp; intFailed.ToString &amp; &quot; failed&quot;]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strBody">[strBody]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strAttachmentPath">[strCombinedFile]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="For each per-client report" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[listClientFiles]">
+            <ui:ForEach.Body>
+              <ActivityAction x:TypeArguments="x:String">
+                <ActivityAction.Argument>
+                  <DelegateInArgument x:TypeArguments="x:String" Name="strFile" />
+                </ActivityAction.Argument>
+                <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                  <ui:DeleteFileX DisplayName="Delete the per-client report" Path="[strFile]" sap2010:WorkflowViewState.IdRef="DeleteFileX_1" />
+                </Sequence>
+              </ActivityAction>
+            </ui:ForEach.Body>
+          </ui:ForEach>
+          <ui:DeleteFolderX DisplayName="Delete the job folder" Path="[strJobFolder]" Recursive="True" sap2010:WorkflowViewState.IdRef="DeleteFolderX_1" />
+          <ui:LogMessage DisplayName="Log summary sent" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Job summary emailed (&quot; &amp; intSucceeded.ToString &amp; &quot; succeeded, &quot; &amp; intFailed.ToString &amp; &quot; failed). Combined report kept: &quot; &amp; strCombinedFile]" />
+        </Sequence>
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>

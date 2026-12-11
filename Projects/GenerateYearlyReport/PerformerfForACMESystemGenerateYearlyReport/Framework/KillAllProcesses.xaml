@@ -62,5 +62,6 @@
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
     <ui:LogMessage DisplayName="Log message (Kill processes)" sap:VirtualizedContainerService.HintSize="334,94.6666666666667" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Killing processes...&quot;]" />
+    <ui:KillProcess sap2010:Annotation.AnnotationText="Closes every Edge of the robot's user, including one left running in the background by an earlier job (Startup boost / background apps). Otherwise the new job's Edge can attach to that old process and the UiPath extension does not answer." ContinueOnError="{x:Null}" Process="{x:Null}" AppliesTo="OnlyCurrentUser" DisplayName="Close all Edge windows and background processes" ProcessName="msedge" sap2010:WorkflowViewState.IdRef="KillProcess_1" />
   </Sequence>
 </Activity>

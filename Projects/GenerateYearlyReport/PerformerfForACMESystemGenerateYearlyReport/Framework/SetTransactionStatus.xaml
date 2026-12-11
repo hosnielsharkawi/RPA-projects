@@ -7,6 +7,7 @@
     <x:Property sap2010:Annotation.AnnotationText="Used during transitions between states to represent exceptions other than business exceptions." Name="in_SystemException" Type="InArgument(s:Exception)" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
+    <x:Property sap2010:Annotation.AnnotationText="Result of a successful transaction (from Process.xaml), saved as the queue item's Output data." Name="in_TransactionOutput" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
     <x:Property sap2010:Annotation.AnnotationText="Used to control the number of attempts of retrying the transaction processing in case of system exceptions." Name="io_RetryNumber" Type="InOutArgument(x:Int32)" />
     <x:Property sap2010:Annotation.AnnotationText="Sequential counter of transaction items." Name="io_TransactionNumber" Type="InOutArgument(x:Int32)" />
     <x:Property sap2010:Annotation.AnnotationText="Used to control the number of consecutive system exceptions." Name="io_ConsecutiveSystemExceptions" Type="InOutArgument(x:Int32)" />
@@ -166,7 +167,16 @@
                                   <InArgument x:TypeArguments="x:String" />
                                 </ui:SetTransactionStatus.Details>
                                 <ui:SetTransactionStatus.Output>
-                                  <scg:Dictionary x:TypeArguments="x:String, InArgument" />
+                                  <scg:Dictionary x:TypeArguments="x:String, InArgument">
+                                    <InArgument x:TypeArguments="x:String" x:Key="ConfirmationHash">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("ConfirmationHash"), Convert.ToString(in_TransactionOutput("ConfirmationHash")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="YearlyReportFile">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("YearlyReportFile"), Convert.ToString(in_TransactionOutput("YearlyReportFile")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="ReportYear">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("ReportYear"), Convert.ToString(in_TransactionOutput("ReportYear")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="MonthsIncluded">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("MonthsIncluded"), Convert.ToString(in_TransactionOutput("MonthsIncluded")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="MonthsWithoutReport">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("MonthsWithoutReport"), Convert.ToString(in_TransactionOutput("MonthsWithoutReport")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="WorkItemStatus">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("WorkItemStatus"), Convert.ToString(in_TransactionOutput("WorkItemStatus")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="Email">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("Email"), Convert.ToString(in_TransactionOutput("Email")), String.Empty)]</InArgument>
+                                    <InArgument x:TypeArguments="x:String" x:Key="CompletedAt">[If(in_TransactionOutput IsNot Nothing AndAlso in_TransactionOutput.ContainsKey("CompletedAt"), Convert.ToString(in_TransactionOutput("CompletedAt")), String.Empty)]</InArgument>
+                                  </scg:Dictionary>
                                 </ui:SetTransactionStatus.Output>
                                 <ui:SetTransactionStatus.Reason>
                                   <InArgument x:TypeArguments="x:String" />

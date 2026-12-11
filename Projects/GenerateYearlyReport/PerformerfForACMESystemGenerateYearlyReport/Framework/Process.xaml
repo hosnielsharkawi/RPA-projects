@@ -1,6 +1,7 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
+    <x:Property sap2010:Annotation.AnnotationText="Result of the transaction, saved as Output data on the Successful queue item." Name="out_TransactionOutput" Type="OutArgument(scg:Dictionary(x:String, x:Object))" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
   </x:Members>
   <VisualBasic.Settings>
@@ -98,6 +99,8 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="strYearlyReportPath" />
       <Variable x:TypeArguments="x:String" Name="strHashText" />
+      <Variable x:TypeArguments="x:Int32" Name="intMonthsIncluded" />
+      <Variable x:TypeArguments="x:String" Name="strSkippedMonths" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -105,38 +108,103 @@
         <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:LogMessage DisplayName="Log client started" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Generating the &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot; yearly report for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString &amp; &quot; (work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot;)&quot;]" />
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="DownloadMonthlyReport - Invoke Workflow File (AcmeSystem\DownloadMonthlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="AcmeSystem\DownloadMonthlyReport.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_YearlyReportPath">[strYearlyReportPath]</OutArgument>
-        <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UploadYearlyReport - Invoke Workflow File (AcmeSystem\UploadYearlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="AcmeSystem\UploadYearlyReport.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
-        <OutArgument x:TypeArguments="x:String" x:Key="out_HashText">[strHashText]</OutArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_YearlyReportPath">[strYearlyReportPath]</InArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
-    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UpdateClientWorkItem - Invoke Workflow File (AcmeSystem\UpdateClientWorkItem.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="AcmeSystem\UpdateClientWorkItem.xaml">
-      <ui:InvokeWorkflowFile.Arguments>
-        <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_HashText">[strHashText]</InArgument>
-      </ui:InvokeWorkflowFile.Arguments>
-    </ui:InvokeWorkflowFile>
-    <If sap2010:Annotation.AnnotationText="OutputFolder in Config is relative to the project folder (default Data\Output), so the copy follows the project if it is moved. Leave it empty to keep no copy." Condition="[in_Config.ContainsKey(&quot;OutputFolder&quot;) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" DisplayName="If a copy of the yearly report should be kept" sap2010:WorkflowViewState.IdRef="If_2">
-      <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
-          <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the output folder" Path="[Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
-          <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" DisplayName="Copy the yearly report to the output folder" Overwrite="True" Path="[strYearlyReportPath]" sap2010:WorkflowViewState.IdRef="CopyFile_1" />
-          <ui:LogMessage DisplayName="Log yearly report copy saved" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Copy of the yearly report saved to &quot; &amp; Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" />
+    <TryCatch sap2010:Annotation.AnnotationText="Every outcome (success, business exception, system exception) adds a row to the job summary; the exception is then rethrown so REFramework sets the transaction status as usual." DisplayName="Try processing the client" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+      <TryCatch.Try>
+        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
+        <ui:LogMessage DisplayName="Log client started" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Generating the &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot; yearly report for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString &amp; &quot; (work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot;)&quot;]" />
+        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="DownloadMonthlyReport - Invoke Workflow File (AcmeSystem\DownloadMonthlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="AcmeSystem\DownloadMonthlyReport.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+            <OutArgument x:TypeArguments="x:String" x:Key="out_YearlyReportPath">[strYearlyReportPath]</OutArgument>
+            <OutArgument x:TypeArguments="x:Int32" x:Key="out_intMonthsIncluded">[intMonthsIncluded]</OutArgument>
+            <OutArgument x:TypeArguments="x:String" x:Key="out_strSkippedMonths">[strSkippedMonths]</OutArgument>
+            <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UploadYearlyReport - Invoke Workflow File (AcmeSystem\UploadYearlyReport.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="AcmeSystem\UploadYearlyReport.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+            <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
+            <OutArgument x:TypeArguments="x:String" x:Key="out_HashText">[strHashText]</OutArgument>
+            <InArgument x:TypeArguments="x:String" x:Key="in_YearlyReportPath">[strYearlyReportPath]</InArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="UpdateClientWorkItem - Invoke Workflow File (AcmeSystem\UpdateClientWorkItem.xaml)" sap:VirtualizedContainerService.HintSize="451.2,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="AcmeSystem\UpdateClientWorkItem.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+            <InArgument x:TypeArguments="x:String" x:Key="in_HashText">[strHashText]</InArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+        <If sap2010:Annotation.AnnotationText="OutputFolder in Config is relative to the project folder (default Data\Output), so the copy follows the project if it is moved. Leave it empty to keep no copy." Condition="[in_Config.ContainsKey(&quot;OutputFolder&quot;) AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" DisplayName="If a copy of the yearly report should be kept" sap2010:WorkflowViewState.IdRef="If_2">
+          <If.Then>
+            <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+              <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the output folder" Path="[Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;)))]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+              <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" DisplayName="Copy the yearly report to the output folder" Overwrite="True" Path="[strYearlyReportPath]" sap2010:WorkflowViewState.IdRef="CopyFile_1" />
+              <ui:LogMessage DisplayName="Log yearly report copy saved" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Copy of the yearly report saved to &quot; &amp; Path.Combine(Path.GetFullPath(Convert.ToString(in_Config(&quot;OutputFolder&quot;))), Path.GetFileName(strYearlyReportPath))]" />
+            </Sequence>
+          </If.Then>
+        </If>
+        <ui:DeleteFolderX DisplayName="Delete the client's temporary files" Path="[Path.GetDirectoryName(strYearlyReportPath)]" Recursive="True" sap2010:WorkflowViewState.IdRef="DeleteFolderX_1" />
+        <Assign DisplayName="Set the queue item output data" sap2010:WorkflowViewState.IdRef="Assign_3">
+          <Assign.To>
+            <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[out_TransactionOutput]</OutArgument>
+          </Assign.To>
+          <Assign.Value>
+            <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[New Dictionary(Of String, Object) From {{"ConfirmationHash", strHashText}, {"YearlyReportFile", Path.GetFileName(strYearlyReportPath)}, {"ReportYear", in_Config("ReportYear").ToString}, {"MonthsIncluded", intMonthsIncluded}, {"MonthsWithoutReport", If(String.IsNullOrEmpty(strSkippedMonths), "none", strSkippedMonths)}, {"WorkItemStatus", "Completed"}, {"Email", "Included in the job summary email"}, {"CompletedAt", Now.ToString("yyyy-MM-dd HH:mm:ss")}}]</InArgument>
+          </Assign.Value>
+        </Assign>
+        <ui:LogMessage DisplayName="Log client completed" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot; completed for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString]" />
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="True" DisplayName="AppendJobSummary - Invoke Workflow File (AcmeSystem\AppendJobSummary.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" UnSafe="False" WorkflowFileName="AcmeSystem\AppendJobSummary.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strStatus">Successful</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strDetails">[String.Empty]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_dictOutput">[out_TransactionOutput]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
         </Sequence>
-      </If.Then>
-    </If>
-    <ui:DeleteFolderX DisplayName="Delete the client's temporary files" Path="[Path.GetDirectoryName(strYearlyReportPath)]" Recursive="True" sap2010:WorkflowViewState.IdRef="DeleteFolderX_1" />
-    <ui:LogMessage DisplayName="Log client completed" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Work item &quot; &amp; in_TransactionItem.SpecificContent(&quot;WIID&quot;).ToString &amp; &quot; completed for TaxID &quot; &amp; in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString]" />
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="ui:BusinessRuleException" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+          <ActivityAction x:TypeArguments="ui:BusinessRuleException">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="ui:BusinessRuleException" Name="businessError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="True" DisplayName="AppendJobSummary - Invoke Workflow File (AcmeSystem\AppendJobSummary.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6" UnSafe="False" WorkflowFileName="AcmeSystem\AppendJobSummary.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strStatus">Business exception</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strDetails">[businessError.Message]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_dictOutput">[Nothing]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+              <Rethrow DisplayName="Rethrow business exception" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_3">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="systemError" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_9">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="True" DisplayName="AppendJobSummary - Invoke Workflow File (AcmeSystem\AppendJobSummary.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7" UnSafe="False" WorkflowFileName="AcmeSystem\AppendJobSummary.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
+              <InArgument x:TypeArguments="ui:QueueItem" x:Key="in_TransactionItem">[in_TransactionItem]</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strStatus">System exception</InArgument>
+              <InArgument x:TypeArguments="x:String" x:Key="in_strDetails">[systemError.Message]</InArgument>
+              <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_dictOutput">[Nothing]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+              <Rethrow DisplayName="Rethrow system exception" sap2010:WorkflowViewState.IdRef="Rethrow_2" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
   </Sequence>
 </Activity>

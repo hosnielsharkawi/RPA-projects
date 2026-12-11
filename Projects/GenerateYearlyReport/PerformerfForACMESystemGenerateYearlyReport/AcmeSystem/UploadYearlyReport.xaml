@@ -110,6 +110,9 @@
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
   <Sequence DisplayName="UploadYearlyReport" sap:VirtualizedContainerService.HintSize="1160.4,1844" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="strUploadMessage" />
+    </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -180,22 +183,25 @@
                 <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="45d62331-d17b-420c-a5a1-7e87b6baf81e" ContentHash="3hF_JJpLVkWgUjdJgjNp5w" DesignTimeRectangle="695, 537, 110, 33" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;wnd ctrlid='1' title='&amp;amp;Open' /&gt;" Guid="d6096c43-fed2-4674-9556-cbe26a2f3251" InformativeScreenshot="0894869e7bc61b9bfecd25e11af9b4ac.png" Reference="HwkijUt3IkKlwyshYzTYCA/aQeR8T4CQkqFELWufTeCPA" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='#32770' title='Open' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
               </uix:NClick.Target>
             </uix:NClick>
-            <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click to submit the report" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,193.6" sap2010:WorkflowViewState.IdRef="NClick_2" InteractionMode="Simulate" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" Version="V5">
+            <uix:NBrowserDialogScope sap2010:Annotation.AnnotationText="ACME confirms the upload with a browser alert: 'Report was uploaded - confirmation id is &lt;hash&gt;'. The scope accepts it through the browser and returns its text; no screen reading is needed." DialogMessage="[strUploadMessage]" DialogResponse="OK" DisplayName="Submit the report and accept the confirmation alert" sap2010:WorkflowViewState.IdRef="NBrowserDialogScope_1" Version="V5" WaitForDialogToAppearTimeout="30">
+              <uix:NBrowserDialogScope.Body>
+                <Sequence DisplayName="Actions that trigger the dialog" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                  <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click to submit the report" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,193.6" sap2010:WorkflowViewState.IdRef="NClick_2" InteractionMode="DebuggerApi" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" Version="V5">
               <uix:NClick.Target>
                 <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="e3d6689f-7259-40fe-8b90-10f918c5c76a" ContentHash="gNLfbvh9x06JVOnK_trDUw" DesignTimeRectangle="326, 698, 149, 43" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='buttonUpload' tag='BUTTON' /&gt;" Guid="6c5192bf-1b31-47da-9827-bb716f9d0957" InformativeScreenshot="1031c03e76b577facb6b28df4cc36f4a.png" Reference="HwkijUt3IkKlwyshYzTYCA/-j3Nvq3dG0CAj_eovKnKjw" ScopeSelectorArgument="&lt;html app='msedge.exe' title='ACME System 1 - Upload Yearly Report' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
               </uix:NClick.Target>
             </uix:NClick>
-            <uix:NGetText DisplayName="Get the upload confirmation hash" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="7bfb0bf1-3a7a-4247-943a-b581434a06a9" TextString="[out_HashText]" Version="V5">
-              <uix:NGetText.Target>
-                <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/upload" CVScreenId="b47888cb-37bf-4898-a6dc-ea65be25c410" ContentHash="-edz3e-JVEGU7Ge0EY0y5A" CvType="AnyWordGroup" DesignTimeRectangle="697, 182, 278, 16" ElementType="Text" ElementVisibilityArgument="Interactive" Guid="7aea5dab-58d1-4978-8a45-89d11d7c2758" InformativeScreenshot="349174119b497eda9207c3c3a90145ec.png" Reference="HwkijUt3IkKlwyshYzTYCA/u71pjCB9QkSMWlccDrT-4Q" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='Chrome_WidgetWin_1' title='ACME System 1 - Upload Yearly Report and 1 more page - *' /&gt;" SearchSteps="CV" TargetType="ComputerVisionBased" Version="V6" WaitForReadyArgument="Interactive">
-                  <uix:TargetAnchorable.Anchors>
-                    <scg:List x:TypeArguments="uix:ITarget" Capacity="1">
-                      <uix:Target CVScreenId="b47888cb-37bf-4898-a6dc-ea65be25c410" CvTextArea="700, 159, 302, 20" CvTextArgument="Report was uploaded - confirmation id is" CvType="Text" DesignTimeRectangle="700, 159, 302, 21" ElementType="Text" Guid="faff5c29-068f-4523-acd7-1505abd0726c" SearchSteps="CV" TargetType="ComputerVisionBased" />
-                    </scg:List>
-                  </uix:TargetAnchorable.Anchors>
-                </uix:TargetAnchorable>
-              </uix:NGetText.Target>
-            </uix:NGetText>
+                </Sequence>
+              </uix:NBrowserDialogScope.Body>
+            </uix:NBrowserDialogScope>
+            <Assign DisplayName="Read the confirmation hash from the alert" sap2010:WorkflowViewState.IdRef="Assign_1">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[out_HashText]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[System.Text.RegularExpressions.Regex.Match(If(strUploadMessage, String.Empty), "confirmation id is\s*([0-9A-Za-z]+)").Groups(1).Value]</InArgument>
+              </Assign.Value>
+            </Assign>
             <If Condition="[String.IsNullOrWhiteSpace(out_HashText)]" DisplayName="If ACME returned no hash" sap2010:WorkflowViewState.IdRef="If_1">
               <If.Then>
                 <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">

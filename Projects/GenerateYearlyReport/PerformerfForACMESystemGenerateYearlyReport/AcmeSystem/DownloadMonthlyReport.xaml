@@ -1,6 +1,8 @@
 <Activity mc:Ignorable="sap sap2010" x:Class="NavToReports" this:NavToReports.in_Config="[new Dictionary(of string , object)]" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Drawing;assembly=System.Drawing.Common" xmlns:si="clr-namespace:System.IO;assembly=System.Private.CoreLib" xmlns:sd1="clr-namespace:System.Drawing;assembly=System.Drawing.Primitives" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
+    <x:Property sap2010:Annotation.AnnotationText="Number of months included in the yearly report." Name="out_intMonthsIncluded" Type="OutArgument(x:Int32)" />
+    <x:Property sap2010:Annotation.AnnotationText="Months that had no report in ACME, comma-separated (empty if none)." Name="out_strSkippedMonths" Type="OutArgument(x:String)" />
     <x:Property Name="out_YearlyReportPath" Type="OutArgument(x:String)" />
     <x:Property Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
   </x:Members>
@@ -117,6 +119,9 @@
       <Variable x:TypeArguments="s:String[]" Name="Months" />
       <Variable x:TypeArguments="x:String" Name="strClientFolder" />
       <Variable x:TypeArguments="scg:List(x:String)" Name="listMonthFiles" />
+      <Variable x:TypeArguments="x:String" Name="strDownloadsFolder" Default="[Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;Downloads&quot;)]" />
+      <Variable x:TypeArguments="x:String" Name="strTaxID" Default="[in_TransactionItem.SpecificContent(&quot;ClientTaxID&quot;).ToString.Trim()]" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="listSkippedMonths" Default="[New List(Of String)]" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -202,6 +207,29 @@
               </If.Then>
             </If>
             <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create the client folder" Path="[strClientFolder]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+            <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" sap2010:Annotation.AnnotationText="Removes this client's reports left in Downloads by an earlier attempt, so new downloads keep their exact names." DisplayName="For each old report of this client in Downloads" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[Directory.GetFiles(strDownloadsFolder, &quot;Report-&quot; &amp; strTaxID &amp; &quot;-*.csv&quot;)]">
+
+              <ui:ForEach.Body>
+
+                <ActivityAction x:TypeArguments="x:String">
+
+                  <ActivityAction.Argument>
+
+                    <DelegateInArgument x:TypeArguments="x:String" Name="strOldFile" />
+
+                  </ActivityAction.Argument>
+
+                  <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_20">
+
+                    <ui:DeleteFileX DisplayName="Delete the old report" Path="[strOldFile]" sap2010:WorkflowViewState.IdRef="DeleteFileX_1" />
+
+                  </Sequence>
+
+                </ActivityAction>
+
+              </ui:ForEach.Body>
+
+            </ui:ForEach>
             <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="For each month" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[Months]">
               <ui:ForEach.Body>
                 <ActivityAction x:TypeArguments="x:String">
@@ -210,10 +238,12 @@
                   </ActivityAction.Argument>
                   <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_3">
                     <Sequence.Variables>
-                      <Variable x:TypeArguments="si:FileInfo" Name="fiDownloaded" />
+                      <Variable x:TypeArguments="x:String" Name="strExpectedFile" />
+                      <Variable x:TypeArguments="s:DateTime" Name="dtWaitStart" />
                       <Variable x:TypeArguments="x:String" Name="strMonthFile" />
+                      <Variable x:TypeArguments="x:String" Name="strDialogMessage" />
                     </Sequence.Variables>
-                    <uix:NSelectItem DisplayName="Select the month" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="451.2,194.4" sap2010:WorkflowViewState.IdRef="NSelectItem_4" Item="[month]" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Version="V5">
+                    <uix:NSelectItem DisplayName="Select the month" DelayAfter="0.1" DelayBefore="0" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="451.2,194.4" sap2010:WorkflowViewState.IdRef="NSelectItem_4" Item="[month]" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Version="V5">
                       <uix:NSelectItem.Items>
                         <scg:List x:TypeArguments="x:String" Capacity="13">
                           <x:String>---</x:String>
@@ -244,70 +274,79 @@
                     <TryCatch DisplayName="Try downloading the month's report" sap2010:WorkflowViewState.IdRef="TryCatch_1">
                       <TryCatch.Try>
                         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_11">
-                          <ui:GetLastDownloadedFile sap2010:Annotation.AnnotationText="Watches the Downloads folder while the report is requested and waits until the file has finished downloading." DisplayName="Wait for the report download" DownloadFolder="[System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;Downloads&quot;)]" File="[fiDownloaded]" FileResource="{x:Null}" IgnoreFiles="{x:Null}" sap2010:WorkflowViewState.IdRef="GetLastDownloadedFile_1" Timeout="[CInt(in_Config(&quot;DownloadTimeoutSeconds&quot;))]">
-                            <ui:GetLastDownloadedFile.Body>
-                              <ActivityAction>
-                                <Sequence DisplayName="Do" sap2010:WorkflowViewState.IdRef="Sequence_12">
-                                            <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Download Report" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="451.2,193.6" sap2010:WorkflowViewState.IdRef="NClick_1" InteractionMode="Simulate" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Version="V5">
+                          <uix:NBrowserDialogScope sap2010:Annotation.AnnotationText="Clicks Download. For a month without a report ACME shows an alert right away; the scope accepts it through the browser and keeps its text. It waits only NoReportAlertSeconds for that alert." ContinueOnError="True" DialogMessage="[strDialogMessage]" DialogResponse="OK" DisplayName="Click Download and accept a no-report alert" sap2010:WorkflowViewState.IdRef="NBrowserDialogScope_1" Version="V5" WaitForDialogToAppearTimeout="[CDbl(in_Config(&quot;NoReportAlertSeconds&quot;))]">
+                            <uix:NBrowserDialogScope.Body>
+                              <Sequence DisplayName="Actions that trigger the dialog" sap2010:WorkflowViewState.IdRef="Sequence_14">
+                                <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Download Report" DelayAfter="0.1" DelayBefore="0" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="451.2,193.6" sap2010:WorkflowViewState.IdRef="NClick_1" InteractionMode="Simulate" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Version="V5">
                                               <uix:NClick.Target>
                                                 <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/download" CVScreenId="b0b5afd5-054d-457d-8d71-9f5dd8151915" ContentHash="lk5TfIagbUqOo6CE8nv9hw" DesignTimeRectangle="326, 724, 172, 43" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='buttonDownload' tag='BUTTON' /&gt;" Guid="95384d96-36f5-4748-95b1-1d8df9dd0365" InformativeScreenshot="ba054811f0f4e0dc05465f1900cc5c02.png" Reference="HwkijUt3IkKlwyshYzTYCA/r3QcfR96okC8Ue3LZMNlWA" ScopeSelectorArgument="&lt;html app='msedge.exe' title='ACME System 1 - Download Monthly Report' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
                                               </uix:NClick.Target>
                                             </uix:NClick>
-                                            <uix:NCheckState sap2010:Annotation.AnnotationText="ACME shows a browser alert when the month has no report. The robot closes it and stops waiting for a download." DisplayName="If ACME says there is no report" HealingAgentBehavior="Disabled" sap:VirtualizedContainerService.HintSize="451.2,812" sap2010:WorkflowViewState.IdRef="NCheckState_1" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Timeout="4" Version="V5">
-                                              <uix:NCheckState.IfExists>
-                                                <Sequence DisplayName="Target appears" sap:VirtualizedContainerService.HintSize="449.6,419.2" sap2010:WorkflowViewState.IdRef="Sequence_4">
-                                                  <sap:WorkflowViewStateService.ViewState>
-                                                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                                                      <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                                                    </scg:Dictionary>
-                                                  </sap:WorkflowViewStateService.ViewState>
-                                                  <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Close the no-report alert" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,193.6" sap2010:WorkflowViewState.IdRef="NClick_2" InteractionMode="HardwareEvents" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="22b2b25f-f0f4-4b87-b3d2-9e7339b4b3f1" Version="V5">
-                                                    <uix:NClick.Target>
-                                                      <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/download" CVScreenId="3de6ae9d-4b7e-4493-913b-ad126fece94f" ContentHash="PKlgSlA1bEGEWjR9-5hxkA" DesignTimeRectangle="1154, 222, 83, 42" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;ctrl name='acme-test.uipath.com says' role='dialog' /&gt;&lt;ctrl name='OK' role='push button' /&gt;" Guid="a8d5f9e1-2f63-407b-8214-2b48bf6db92a" InformativeScreenshot="9b062c0efaf93bab5a86726141eeee45.png" Reference="HwkijUt3IkKlwyshYzTYCA/TskwPe_3hEe_tMGme6MHhw" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='Chrome_WidgetWin_1' title='ACME System 1 - Download Monthly Report - *' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
-                                                    </uix:NClick.Target>
-                                                  </uix:NClick>
-                                                  <Throw DisplayName="Stop waiting: no report for this month" Exception="[New BusinessRuleException(&quot;No report for &quot; &amp; month)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
-                                                </Sequence>
-                                              </uix:NCheckState.IfExists>
-                                              <uix:NCheckState.IfNotExists>
-                                                <Sequence DisplayName="Target does not appear" sap:VirtualizedContainerService.HintSize="449.6,108" sap2010:WorkflowViewState.IdRef="Sequence_5">
-                                                  <sap:WorkflowViewStateService.ViewState>
-                                                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                                                      <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                                                    </scg:Dictionary>
-                                                  </sap:WorkflowViewStateService.ViewState>
-                                                </Sequence>
-                                              </uix:NCheckState.IfNotExists>
-                                              <uix:NCheckState.Target>
-                                                <uix:TargetAnchorable BrowserURL="acme-test.uipath.com/reports/download" ContentHash="WbMoKiqp40SvEX2k5g2ibg" DesignTimeRectangle="681, 100, 577, 185" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;ctrl name='acme-test.uipath.com says' role='dialog' /&gt;" Guid="a92b8c2a-440c-4c86-b4bd-b06365b26746" InformativeScreenshot="5cae73b20b12fb91da30f25e247e40ec.png" Reference="HwkijUt3IkKlwyshYzTYCA/5UsT1k3qk06LfnfGF0Y1gg" ScopeSelectorArgument="&lt;wnd app='msedge.exe' cls='Chrome_WidgetWin_1' title='ACME System 1 - Download Monthly Report and 1 more page - *' /&gt;" SearchSteps="Selector" Version="V6" WaitForReadyArgument="Interactive" />
-                                              </uix:NCheckState.Target>
-                                              <sap:WorkflowViewStateService.ViewState>
-                                                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                                                  <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                                                  <x:Boolean x:Key="IsPinned">False</x:Boolean>
-                                                </scg:Dictionary>
-                                              </sap:WorkflowViewStateService.ViewState>
-                                            </uix:NCheckState>
-                                </Sequence>
-                              </ActivityAction>
-                            </ui:GetLastDownloadedFile.Body>
-                          </ui:GetLastDownloadedFile>
+                              </Sequence>
+                            </uix:NBrowserDialogScope.Body>
+                          </uix:NBrowserDialogScope>
+                          <If Condition="[Not String.IsNullOrWhiteSpace(strDialogMessage)]" DisplayName="If ACME said there is no report" sap2010:WorkflowViewState.IdRef="If_4">
+                            <If.Then>
+                              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_15">
+                                <Throw DisplayName="Skip the month: no report" Exception="[New BusinessRuleException(&quot;No report for &quot; &amp; month &amp; &quot;: &quot; &amp; strDialogMessage)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+                              </Sequence>
+                            </If.Then>
+                          </If>
+                          <ui:MultipleAssign DisplayName="Set the expected file and start the wait" sap2010:WorkflowViewState.IdRef="MultipleAssign_3">
+                            <ui:MultipleAssign.AssignOperations>
+                              <scg:List x:TypeArguments="ui:AssignOperation" Capacity="2">
+                                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_5">
+                                  <ui:AssignOperation.To>
+                                    <OutArgument x:TypeArguments="x:String">[strExpectedFile]</OutArgument>
+                                  </ui:AssignOperation.To>
+                                  <ui:AssignOperation.Value>
+                                    <InArgument x:TypeArguments="x:String">[Path.Combine(strDownloadsFolder, "Report-" &amp; strTaxID &amp; "-" &amp; DateTime.ParseExact(month, "MMMM", Globalization.CultureInfo.InvariantCulture).Month.ToString &amp; ".csv")]</InArgument>
+                                  </ui:AssignOperation.Value>
+                                </ui:AssignOperation>
+                                <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_6">
+                                  <ui:AssignOperation.To>
+                                    <OutArgument x:TypeArguments="s:DateTime">[dtWaitStart]</OutArgument>
+                                  </ui:AssignOperation.To>
+                                  <ui:AssignOperation.Value>
+                                    <InArgument x:TypeArguments="s:DateTime">[Now]</InArgument>
+                                  </ui:AssignOperation.Value>
+                                </ui:AssignOperation>
+                              </scg:List>
+                            </ui:MultipleAssign.AssignOperations>
+                          </ui:MultipleAssign>
+                          <ui:InterruptibleWhile sap2010:Annotation.AnnotationText="Edge saves the report as Report-&lt;TaxID&gt;-&lt;month&gt;.csv only once it is complete, so the robot checks for that file every half second and moves on as soon as it is there." DisplayName="Wait until the report file is in Downloads" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+                            <ui:InterruptibleWhile.Condition>
+                              <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="Not File.Exists(strExpectedFile) AndAlso (Now - dtWaitStart).TotalSeconds &lt; CDbl(in_Config(&quot;DownloadTimeoutSeconds&quot;))" />
+                            </ui:InterruptibleWhile.Condition>
+                            <ui:InterruptibleWhile.Body>
+                              <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_19">
+                                <Delay DisplayName="Check again in half a second" Duration="00:00:00.5" sap2010:WorkflowViewState.IdRef="Delay_1" />
+                              </Sequence>
+                            </ui:InterruptibleWhile.Body>
+                          </ui:InterruptibleWhile>
+                          <If Condition="[Not File.Exists(strExpectedFile)]" DisplayName="If the report file did not arrive" sap2010:WorkflowViewState.IdRef="If_5">
+                            <If.Then>
+                              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_18">
+                                <Throw DisplayName="Throw download not received" Exception="[New System.Exception(&quot;The &quot; &amp; month &amp; &quot; report did not arrive in Downloads within &quot; &amp; in_Config(&quot;DownloadTimeoutSeconds&quot;).ToString &amp; &quot; seconds and ACME showed no alert.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+                              </Sequence>
+                            </If.Then>
+                          </If>
                           <Assign DisplayName="Set the month file path" sap2010:WorkflowViewState.IdRef="Assign_2">
                             <Assign.To>
                               <OutArgument x:TypeArguments="x:String">[strMonthFile]</OutArgument>
                             </Assign.To>
                             <Assign.Value>
-                              <InArgument x:TypeArguments="x:String">[Path.Combine(strClientFolder, fiDownloaded.Name)]</InArgument>
+                              <InArgument x:TypeArguments="x:String">[Path.Combine(strClientFolder, Path.GetFileName(strExpectedFile))]</InArgument>
                             </Assign.Value>
                           </Assign>
-                          <ui:MoveFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[strMonthFile]" DisplayName="Move the report to the client folder" Overwrite="True" Path="[fiDownloaded.FullName]" sap2010:WorkflowViewState.IdRef="MoveFile_1" />
+                          <ui:MoveFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[strMonthFile]" DisplayName="Move the report to the client folder" Overwrite="True" Path="[strExpectedFile]" sap2010:WorkflowViewState.IdRef="MoveFile_1" />
                           <InvokeMethod DisplayName="Add the report to the file list" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_1">
                             <InvokeMethod.TargetObject>
                               <InArgument x:TypeArguments="scg:List(x:String)">[listMonthFiles]</InArgument>
                             </InvokeMethod.TargetObject>
                             <InArgument x:TypeArguments="x:String">[strMonthFile]</InArgument>
                           </InvokeMethod>
-                          <ui:LogMessage DisplayName="Log report downloaded" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Report downloaded for &quot; &amp; month &amp; &quot;: &quot; &amp; fiDownloaded.Name]" />
+                          <ui:LogMessage DisplayName="Log report downloaded" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Report downloaded for &quot; &amp; month &amp; &quot;: &quot; &amp; Path.GetFileName(strExpectedFile)]" />
                         </Sequence>
                       </TryCatch.Try>
                       <TryCatch.Catches>
@@ -318,6 +357,12 @@
                             </ActivityAction.Argument>
                             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_13">
                               <ui:LogMessage DisplayName="Log month without report" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;No report in ACME for &quot; &amp; month &amp; &quot; &quot; &amp; in_Config(&quot;ReportYear&quot;).ToString &amp; &quot;; month skipped.&quot;]" />
+                              <InvokeMethod DisplayName="Remember the skipped month" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_2">
+                                <InvokeMethod.TargetObject>
+                                  <InArgument x:TypeArguments="scg:List(x:String)">[listSkippedMonths]</InArgument>
+                                </InvokeMethod.TargetObject>
+                                <InArgument x:TypeArguments="x:String">[month]</InArgument>
+                              </InvokeMethod>
                             </Sequence>
                           </ActivityAction>
                         </Catch>
@@ -342,6 +387,28 @@
                 <InArgument x:TypeArguments="x:String">[Path.Combine(strClientFolder, "Yearly-Report-" &amp; in_Config("ReportYear").ToString &amp; "-" &amp; in_TransactionItem.SpecificContent("ClientTaxID").ToString.Trim() &amp; ".xlsx")]</InArgument>
               </Assign.Value>
             </Assign>
+            <ui:MultipleAssign DisplayName="Set the month counts" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+              <ui:MultipleAssign.AssignOperations>
+                <scg:List x:TypeArguments="ui:AssignOperation" Capacity="2">
+                  <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                    <ui:AssignOperation.To>
+                      <OutArgument x:TypeArguments="x:Int32">[out_intMonthsIncluded]</OutArgument>
+                    </ui:AssignOperation.To>
+                    <ui:AssignOperation.Value>
+                      <InArgument x:TypeArguments="x:Int32">[listMonthFiles.Count]</InArgument>
+                    </ui:AssignOperation.Value>
+                  </ui:AssignOperation>
+                  <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_4">
+                    <ui:AssignOperation.To>
+                      <OutArgument x:TypeArguments="x:String">[out_strSkippedMonths]</OutArgument>
+                    </ui:AssignOperation.To>
+                    <ui:AssignOperation.Value>
+                      <InArgument x:TypeArguments="x:String">[String.Join(", ", listSkippedMonths)]</InArgument>
+                    </ui:AssignOperation.Value>
+                  </ui:AssignOperation>
+                </scg:List>
+              </ui:MultipleAssign.AssignOperations>
+            </ui:MultipleAssign>
             <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" ContinueOnError="{x:Null}" DisplayName="MergeMonthlyReports - Invoke Workflow File (AcmeSystem\MergeMonthlyReports.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="AcmeSystem\MergeMonthlyReports.xaml">
               <ui:InvokeWorkflowFile.Arguments>
                 <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_listMonthFiles">[listMonthFiles]</InArgument>
