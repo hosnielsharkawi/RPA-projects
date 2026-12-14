@@ -9,7 +9,7 @@ UiPath projects I built, from invoice processing with IXP to CV screening with G
 
 Two robots that take supplier invoices from email to a database. A person only steps in when an invoice needs review.
 
-- **Dispatcher:** checks the inbox every 30 minutes during business hours, stores each PDF in a storage bucket under its SHA256 hash, and adds it to a queue. The same file is never processed twice.
+- **Dispatcher:** checks the inbox every two hours during business hours, stores each PDF in a storage bucket under its SHA256 hash, and adds it to a queue. The same file is never processed twice.
 - **Performer:** reads each invoice and its line items with a trained IXP model, then checks quantity × rate, subtotal, tax after discount, and total. It also catches unknown vendors, duplicate invoice numbers, and PDFs that are not invoices.
 - **Review:** invoices with errors, or a total above 20,000, go to Action Center with a note on every wrong field.
 - **Result:** approved invoices are saved to Data Service with their line items. Rejected ones are logged with the reviewer's name and reason. Both processes run on an unattended robot hosted on AWS EC2.

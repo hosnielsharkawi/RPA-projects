@@ -2,7 +2,7 @@
 
 Vendors send invoices as PDF attachments. Before this project, someone had to open each one, type it into the system, check the math, and look for duplicates. Now two robots do the work. A person only steps in when an invoice is wrong or very large.
 
-**Runs in the cloud:** both processes run on an unattended robot hosted on an **AWS EC2** server that is up 24/7, with no one logged in. A time trigger runs the Dispatcher every 30 minutes during business hours (Sunday to Thursday, 9 AM to 5 PM, Egypt time). Emails that arrive outside those hours are picked up at the first run of the next working day.
+**Runs in the cloud:** both processes run on an unattended robot hosted on an **AWS EC2** server that is up 24/7, with no one logged in. A time trigger runs the Dispatcher every two hours during business hours (Sunday to Thursday, 9 AM to 5 PM, Egypt time). Emails that arrive outside those hours are picked up at the first run of the next working day.
 
 **Stack:** UiPath REFramework, Unattended Robot on AWS EC2, Document Understanding (IXP), Orchestrator (Queues, Storage Buckets, Assets), Action Center, Data Service, Integration Service (Gmail IMAP)
 
@@ -65,4 +65,4 @@ The temp file is deleted whether the item succeeds or fails. Business errors (no
 3. Deploy your own IXP project and point `ExtractInvoiceData.xaml` to it.
 4. Connect a Gmail account in Integration Service and select it in the Dispatcher.
 5. Update the config files with your names, then publish both processes.
-6. Add a time trigger for the Dispatcher with your business hours, for example `0 0/30 9-16 ? * SUN-THU *` (every 30 minutes, Sunday to Thursday, 9:00 to 16:30).
+6. Add a time trigger for the Dispatcher with your business hours, for example `0 0 9-17/2 ? * SUN-THU *` (every two hours, Sunday to Thursday, at 9:00, 11:00, 13:00, 15:00 and 17:00).
