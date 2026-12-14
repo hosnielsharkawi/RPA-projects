@@ -56,6 +56,7 @@ The temp file is deleted whether the item succeeds or fails. Business errors (no
 
 - **No hard-coded values.** Every name, limit, and field mapping comes from `Data/Config.json` (Performer), `Configuration/Config.xlsx` (Dispatcher), or Orchestrator assets.
 - **Small workflows.** Each step is its own workflow under `Performer/Workflows/Invoices/`, so it can be tested and changed alone.
+- **Annotated activities.** Every activity in both projects has a short note in Studio: what it does, what it takes in, and what it gives back. The standard REFramework activities keep UiPath's own notes.
 - **Clear logs.** The logs show one line per field and one per line item, which makes failures easy to trace.
 
 ## Setup
