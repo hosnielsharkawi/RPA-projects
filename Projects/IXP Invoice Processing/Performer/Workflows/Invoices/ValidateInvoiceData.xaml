@@ -41,7 +41,7 @@
       <Variable x:TypeArguments="s:String[]" Name="RequiredFields" />
       <Variable x:TypeArguments="s:String[]" Name="MissingFields" />
     </Sequence.Variables>
-    <ui:MultipleAssign DisplayName="Find missing required fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Reads the required field list and finds which ones are empty.&#xA;In: in_Config(&quot;RequiredInvoiceFields&quot;), in_InvoiceFields&#xA;Out: RequiredFields, MissingFields" DisplayName="Find missing required fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -63,13 +63,13 @@
         </scg:List>
       </ui:MultipleAssign.AssignOperations>
     </ui:MultipleAssign>
-    <If sap2010:Annotation.AnnotationText="The IXP model is generative: on another kind of document it may still fill some fields (an ID number as InvID, dates). A document with no amounts and no line items is not an invoice." Condition="[(RequiredFields.Length &gt; 0 AndAlso MissingFields.Length = RequiredFields.Length) OrElse (in_dt_InvoiceItems.Rows.Count = 0 AndAlso in_Config(&quot;AmountInvoiceFields&quot;).ToString.Split(&quot;,&quot;c).Select(Function(name) name.Trim()).All(Function(name) Not in_InvoiceFields.ContainsKey(name) OrElse String.IsNullOrWhiteSpace(in_InvoiceFields(name))))]" DisplayName="If the document is not an invoice" sap2010:WorkflowViewState.IdRef="If_3">
+    <If Condition="[(RequiredFields.Length &gt; 0 AndAlso MissingFields.Length = RequiredFields.Length) OrElse (in_dt_InvoiceItems.Rows.Count = 0 AndAlso in_Config(&quot;AmountInvoiceFields&quot;).ToString.Split(&quot;,&quot;c).Select(Function(name) name.Trim()).All(Function(name) Not in_InvoiceFields.ContainsKey(name) OrElse String.IsNullOrWhiteSpace(in_InvoiceFields(name))))]" sap2010:Annotation.AnnotationText="Decides if the document is not an invoice.&#xA;In: RequiredFields, MissingFields, in_dt_InvoiceItems, in_Config(&quot;AmountInvoiceFields&quot;)&#xA;Out: nothing&#xA;&#xA;Note: The IXP model is generative: on another kind of document it may still fill some fields (an ID number as InvID, dates). A document with no amounts and no line items is not an invoice." DisplayName="If the document is not an invoice" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
-          <Throw DisplayName="Throw not an invoice business exception" Exception="[New BusinessRuleException(&quot;The document is not an invoice: it has no amounts (&quot; &amp; in_Config(&quot;AmountInvoiceFields&quot;).ToString.Trim() &amp; &quot;) and no line items.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+          <Throw sap2010:Annotation.AnnotationText="Ends the queue item as Business Exception without a review.&#xA;In: in_Config(&quot;AmountInvoiceFields&quot;)&#xA;Out: BusinessRuleException" DisplayName="Throw not an invoice business exception" Exception="[New BusinessRuleException(&quot;The document is not an invoice: it has no amounts (&quot; &amp; in_Config(&quot;AmountInvoiceFields&quot;).ToString.Trim() &amp; &quot;) and no line items.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
         </Sequence>
       </If.Then>
     </If>
-    <ui:LogMessage DisplayName="Log document is an invoice" Level="Info" Message="[&quot;The document is an invoice.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the document passed this check.&#xA;In: nothing&#xA;Out: log line" DisplayName="Log document is an invoice" Level="Info" Message="[&quot;The document is an invoice.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
   </Sequence>
 </Activity>

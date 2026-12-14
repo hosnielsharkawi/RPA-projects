@@ -147,7 +147,7 @@
                   <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
                 </scg:Dictionary>
               </sap:WorkflowViewStateService.ViewState>
-              <If Condition="[not path.Exists(Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;,&quot;Config.xlsx&quot;))]" DisplayName="If config file is missing" sap:VirtualizedContainerService.HintSize="616,327.2" sap2010:WorkflowViewState.IdRef="If_1">
+              <If Condition="[not path.Exists(Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;,&quot;Config.xlsx&quot;))]" sap2010:Annotation.AnnotationText="Checks that Configuration\Config.xlsx exists in the project folder before reading it.&#xA;In: file path&#xA;Out: nothing" DisplayName="If config file is missing" sap:VirtualizedContainerService.HintSize="616,327.2" sap2010:WorkflowViewState.IdRef="If_1">
                 <If.Then>
                   <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,173.6" sap2010:WorkflowViewState.IdRef="Sequence_24">
                     <sap:WorkflowViewStateService.ViewState>
@@ -155,7 +155,7 @@
                         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
-                    <Throw DisplayName="Throw config file not found" Exception="[new BusinessRuleException(&quot;Config file not found: &quot; &amp; Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;, &quot;Config.xlsx&quot;))]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_4" />
+                    <Throw sap2010:Annotation.AnnotationText="Stops the run with a BusinessRuleException that shows the missing file path.&#xA;In: file path&#xA;Out: BusinessRuleException" DisplayName="Throw config file not found" Exception="[new BusinessRuleException(&quot;Config file not found: &quot; &amp; Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;, &quot;Config.xlsx&quot;))]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_4" />
                   </Sequence>
                 </If.Then>
               </If>
@@ -167,7 +167,7 @@
                   <x:Boolean x:Key="IsPinned">False</x:Boolean>
                 </scg:Dictionary>
               </sap:WorkflowViewStateService.ViewState>
-              <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" sap2010:Annotation.AnnotationText="Retries only the file read (e.g. file briefly locked): 3 tries, 5 seconds apart. The empty-config check runs after this scope, so it is not retried." DisplayName="Retry reading Config.xlsx" sap:VirtualizedContainerService.HintSize="616,1486.4" sap2010:WorkflowViewState.IdRef="RetryScope_1" NumberOfRetries="3" RetryInterval="00:00:05">
+              <ui:RetryScope LogRetriedExceptions="{x:Null}" RetriedExceptionsLogLevel="{x:Null}" sap2010:Annotation.AnnotationText="Tries reading the Excel file up to 3 times, 5 seconds apart.&#xA;In: nothing&#xA;Out: dt_Config (filled by the Read Range inside)&#xA;&#xA;Note: Retries only the file read (e.g. file briefly locked): 3 tries, 5 seconds apart. The empty-config check runs after this scope, so it is not retried." DisplayName="Retry reading Config.xlsx" sap:VirtualizedContainerService.HintSize="616,1486.4" sap2010:WorkflowViewState.IdRef="RetryScope_1" NumberOfRetries="3" RetryInterval="00:00:05">
                 <ui:RetryScope.ActivityBody>
                   <ActivityAction>
                     <Sequence DisplayName="Action" sap:VirtualizedContainerService.HintSize="484.8,1288.8" sap2010:WorkflowViewState.IdRef="Sequence_13">
@@ -176,7 +176,7 @@
                           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                         </scg:Dictionary>
                       </sap:WorkflowViewStateService.ViewState>
-                      <ui:LogMessage DisplayName="Log reading config" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Reading the configuration file...&quot;]">
+                      <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the config file is being read.&#xA;In: nothing&#xA;Out: log line" DisplayName="Log reading config" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Reading the configuration file...&quot;]">
                         <sap:WorkflowViewStateService.ViewState>
                           <scg:Dictionary x:TypeArguments="x:String, x:Object">
                             <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -184,7 +184,7 @@
                           </scg:Dictionary>
                         </sap:WorkflowViewStateService.ViewState>
                       </ui:LogMessage>
-                      <ui:ReadRange Range="{x:Null}" AddHeaders="True" DataTable="[dt_Config]" DisplayName="Read Config.xlsx Settings sheet" sap:VirtualizedContainerService.HintSize="451.2,226.4" sap2010:WorkflowViewState.IdRef="ReadRange_2" SheetName="Settings" WorkbookPath="[Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;, &quot;Config.xlsx&quot;)]" />
+                      <ui:ReadRange Range="{x:Null}" AddHeaders="True" DataTable="[dt_Config]" sap2010:Annotation.AnnotationText="Reads the Settings sheet with headers (Name, Value).&#xA;In: workbook path Configuration\Config.xlsx, sheet Settings&#xA;Out: dt_Config (DataTable)" DisplayName="Read Config.xlsx Settings sheet" sap:VirtualizedContainerService.HintSize="451.2,226.4" sap2010:WorkflowViewState.IdRef="ReadRange_2" SheetName="Settings" WorkbookPath="[Path.Combine(Environment.CurrentDirectory, &quot;Configuration&quot;, &quot;Config.xlsx&quot;)]" />
                     </Sequence>
                   </ActivityAction>
                 </ui:RetryScope.ActivityBody>
@@ -198,7 +198,7 @@
                   </scg:Dictionary>
                 </sap:WorkflowViewStateService.ViewState>
               </ui:RetryScope>
-                      <ui:IfElseIfV2 Condition="[dt_Config Is Nothing]" DisplayName="Check config has rows" sap:VirtualizedContainerService.HintSize="451.2,653.6" sap2010:WorkflowViewState.IdRef="IfElseIfV2_2">
+                      <ui:IfElseIfV2 Condition="[dt_Config Is Nothing]" sap2010:Annotation.AnnotationText="Makes sure the sheet was read and is not empty.&#xA;In: dt_Config&#xA;Out: nothing (throws if empty or missing)" DisplayName="Check config has rows" sap:VirtualizedContainerService.HintSize="451.2,653.6" sap2010:WorkflowViewState.IdRef="IfElseIfV2_2">
                         <ui:IfElseIfV2.Else>
                           <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="449.6,89.6" sap2010:WorkflowViewState.IdRef="Sequence_22">
                             <sap:WorkflowViewStateService.ViewState>
@@ -219,7 +219,7 @@
                                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                                     </scg:Dictionary>
                                   </sap:WorkflowViewStateService.ViewState>
-                                  <Throw DisplayName="Throw config is empty" Exception="[New BusinessRuleException(&quot;Config file is empty.&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_1">
+                                  <Throw sap2010:Annotation.AnnotationText="The Settings sheet has no rows.&#xA;In: nothing&#xA;Out: BusinessRuleException" DisplayName="Throw config is empty" Exception="[New BusinessRuleException(&quot;Config file is empty.&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_1">
                                     <sap:WorkflowViewStateService.ViewState>
                                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -245,7 +245,7 @@
                                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                               </scg:Dictionary>
                             </sap:WorkflowViewStateService.ViewState>
-                            <Throw DisplayName="Throw config read failed" Exception="[New SystemException(&quot;Config.xlsx could not be read: the Settings sheet returned no table.&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_3">
+                            <Throw sap2010:Annotation.AnnotationText="The Settings sheet could not be read at all.&#xA;In: nothing&#xA;Out: SystemException" DisplayName="Throw config read failed" Exception="[New SystemException(&quot;Config.xlsx could not be read: the Settings sheet returned no table.&quot;)]" sap:VirtualizedContainerService.HintSize="416,113.6" sap2010:WorkflowViewState.IdRef="Throw_3">
                               <sap:WorkflowViewStateService.ViewState>
                                 <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                   <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -264,7 +264,7 @@
                   <x:Boolean x:Key="IsPinned">False</x:Boolean>
                 </scg:Dictionary>
               </sap:WorkflowViewStateService.ViewState>
-              <Assign DisplayName="Build config dictionary" sap:VirtualizedContainerService.HintSize="616,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
+              <Assign sap2010:Annotation.AnnotationText="Turns every row into a key and value: Name -&gt; Value.&#xA;In: dt_Config&#xA;Out: out_Config (Dictionary of String, Object)" DisplayName="Build config dictionary" sap:VirtualizedContainerService.HintSize="616,174.4" sap2010:WorkflowViewState.IdRef="Assign_1">
                 <Assign.To>
                   <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[out_Config]</OutArgument>
                 </Assign.To>
@@ -278,7 +278,7 @@
                   </scg:Dictionary>
                 </sap:WorkflowViewStateService.ViewState>
               </Assign>
-              <ui:LogMessage DisplayName="Log config loaded" sap:VirtualizedContainerService.HintSize="616,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Config loaded: &quot; + out_Config.Keys.Count.ToString + &quot; settings.&quot;]">
+              <ui:LogMessage sap2010:Annotation.AnnotationText="Logs how many settings were loaded.&#xA;In: out_Config&#xA;Out: log line" DisplayName="Log config loaded" sap:VirtualizedContainerService.HintSize="616,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;Config loaded: &quot; + out_Config.Keys.Count.ToString + &quot; settings.&quot;]">
                 <sap:WorkflowViewStateService.ViewState>
                   <scg:Dictionary x:TypeArguments="x:String, x:Object">
                     <x:Boolean x:Key="IsExpanded">True</x:Boolean>

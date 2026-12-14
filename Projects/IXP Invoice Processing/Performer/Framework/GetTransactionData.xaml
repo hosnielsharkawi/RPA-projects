@@ -205,7 +205,7 @@
               <x:Boolean x:Key="IsAnnotationDocked">True</x:Boolean>
             </scg:Dictionary>
           </sap:WorkflowViewStateService.ViewState>
-          <Assign DisplayName="Assign out_TransactionID" sap:VirtualizedContainerService.HintSize="459.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_5">
+          <Assign sap2010:Annotation.AnnotationText="Uses the invoice file name as the transaction ID in the logs (falls back to the queue Reference).&#xA;In: out_TransactionItem.SpecificContent(&quot;OriginalFileName&quot;)&#xA;Out: out_TransactionID" DisplayName="Assign out_TransactionID" sap:VirtualizedContainerService.HintSize="459.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_5">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_TransactionID]</OutArgument>
             </Assign.To>
@@ -213,7 +213,7 @@
               <InArgument x:TypeArguments="x:String">[If(out_TransactionItem.SpecificContent.ContainsKey("OriginalFileName"), Convert.ToString(out_TransactionItem.SpecificContent("OriginalFileName")).Trim(), out_TransactionItem.Reference.Trim())]</InArgument>
             </Assign.Value>
           </Assign>
-          <Assign DisplayName="Assign out_TransactionField1" sap:VirtualizedContainerService.HintSize="459.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_6">
+          <Assign sap2010:Annotation.AnnotationText="Keeps the sender email for the logs.&#xA;In: out_TransactionItem.SpecificContent(&quot;SenderAddress&quot;)&#xA;Out: out_TransactionField1" DisplayName="Assign out_TransactionField1" sap:VirtualizedContainerService.HintSize="459.2,174.4" sap2010:WorkflowViewState.IdRef="Assign_6">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_TransactionField1]</OutArgument>
             </Assign.To>
@@ -221,7 +221,7 @@
               <InArgument x:TypeArguments="x:String">[If(out_TransactionItem.SpecificContent.ContainsKey("SenderAddress"), Convert.ToString(out_TransactionItem.SpecificContent("SenderAddress")).Trim(), String.Empty)]</InArgument>
             </Assign.Value>
           </Assign>
-          <Assign DisplayName="Assign out_TransactionField2" sap:VirtualizedContainerService.HintSize="459.2,165.6" sap2010:WorkflowViewState.IdRef="Assign_7">
+          <Assign sap2010:Annotation.AnnotationText="Keeps the date the email was received for the logs.&#xA;In: out_TransactionItem.SpecificContent(&quot;ReceivedAt&quot;)&#xA;Out: out_TransactionField2" DisplayName="Assign out_TransactionField2" sap:VirtualizedContainerService.HintSize="459.2,165.6" sap2010:WorkflowViewState.IdRef="Assign_7">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_TransactionField2]</OutArgument>
             </Assign.To>

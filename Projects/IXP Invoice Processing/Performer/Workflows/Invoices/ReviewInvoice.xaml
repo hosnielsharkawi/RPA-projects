@@ -63,7 +63,7 @@
       <Variable x:TypeArguments="x:String" Name="TaskDataJson" />
       <Variable x:TypeArguments="x:Int32" Name="TaskDataStatusCode" />
     </Sequence.Variables>
-    <ui:ForEach x:TypeArguments="scg:KeyValuePair(x:String, x:String)" DisplayName="Write a note on each field with a problem" sap2010:WorkflowViewState.IdRef="ForEach`1_1">
+    <ui:ForEach x:TypeArguments="scg:KeyValuePair(x:String, x:String)" sap2010:Annotation.AnnotationText="Goes through the field notes.&#xA;In: in_FieldNotes&#xA;Out: note (field name, message)" DisplayName="Write a note on each field with a problem" sap2010:WorkflowViewState.IdRef="ForEach`1_1">
       <ui:ForEach.Values>
         <InArgument x:TypeArguments="sc:IEnumerable">[in_FieldNotes]</InArgument>
       </ui:ForEach.Values>
@@ -73,10 +73,10 @@
             <DelegateInArgument x:TypeArguments="scg:KeyValuePair(x:String, x:String)" Name="note" />
           </ActivityAction.Argument>
           <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
-            <If Condition="[in_ExtractionResults.Data.Handler.GetFields(Function(f) f.FieldName IsNot Nothing AndAlso f.FieldName.Trim().Equals(note.Key, StringComparison.OrdinalIgnoreCase), True).Any()]" DisplayName="If the field exists in the extraction" sap2010:WorkflowViewState.IdRef="If_1">
+            <If Condition="[in_ExtractionResults.Data.Handler.GetFields(Function(f) f.FieldName IsNot Nothing AndAlso f.FieldName.Trim().Equals(note.Key, StringComparison.OrdinalIgnoreCase), True).Any()]" sap2010:Annotation.AnnotationText="Checks that the field is in the extraction result.&#xA;In: in_ExtractionResults, note.Key&#xA;Out: nothing" DisplayName="If the field exists in the extraction" sap2010:WorkflowViewState.IdRef="If_1">
               <If.Then>
                 <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
-                  <Assign DisplayName="Set validator note on the field" sap2010:WorkflowViewState.IdRef="Assign_1">
+                  <Assign sap2010:Annotation.AnnotationText="Writes &quot;ROBOT CHECK: ...&quot; as a note on the field so the reviewer sees it in Validation Station.&#xA;In: note.Value&#xA;Out: the field's validator note in in_ExtractionResults" DisplayName="Set validator note on the field" sap2010:WorkflowViewState.IdRef="Assign_1">
                     <Assign.To>
                       <OutArgument x:TypeArguments="x:String">[in_ExtractionResults.Data.Handler.GetFields(Function(f) f.FieldName IsNot Nothing AndAlso f.FieldName.Trim().Equals(note.Key, StringComparison.OrdinalIgnoreCase), True).First().GetRawDataPoint().ValidatorNotes]</OutArgument>
                     </Assign.To>
@@ -91,7 +91,7 @@
         </ActivityAction>
       </ui:ForEach.Body>
     </ui:ForEach>
-    <Assign sap2010:Annotation.AnnotationText="Action Center title: the invoice and every reason it is in review (cut to 250 characters; the full text is in the field notes)." DisplayName="Build task title" sap2010:WorkflowViewState.IdRef="Assign_2">
+    <Assign sap2010:Annotation.AnnotationText="Builds the task title.&#xA;In: in_InvoiceLabel, in_ReviewReasons&#xA;Out: TaskTitle&#xA;&#xA;Note: Action Center title: the invoice and every reason it is in review (cut to 250 characters; the full text is in the field notes)." DisplayName="Build task title" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[TaskTitle]</OutArgument>
       </Assign.To>
@@ -99,8 +99,8 @@
         <InArgument x:TypeArguments="x:String">[Left("REVIEW " &amp; in_InvoiceLabel.Trim() &amp; " | " &amp; String.Join(" | ", in_ReviewReasons), 250)]</InArgument>
       </Assign.Value>
     </Assign>
-    <duVal:CreateValidationAction x:TypeArguments="dux:DictionaryData" ActionCatalogue="[in_Config(&quot;ReviewTaskCatalog&quot;).ToString.Trim()]" ActionPriority="[in_Config(&quot;ReviewPriority&quot;).ToString.Trim()]" ActionTitle="[TaskTitle]" AutomaticExtractionResults="[in_ExtractionResults]" CreatedValidationAction="[CreatedTask]" DisplayMode="{x:Null}" EnableRTLControls="{x:Null}" FieldsValidationConfidence="{x:Null}" DisplayName="Create invoice validation task" OrchestratorBucketName="[in_Config(&quot;ReviewBucketName&quot;).ToString.Trim()]" OrchestratorFolderName="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="CreateValidationAction`1_1" />
-    <Assign DisplayName="Return task ID" sap2010:WorkflowViewState.IdRef="Assign_3">
+    <duVal:CreateValidationAction x:TypeArguments="dux:DictionaryData" ActionCatalogue="[in_Config(&quot;ReviewTaskCatalog&quot;).ToString.Trim()]" ActionPriority="[in_Config(&quot;ReviewPriority&quot;).ToString.Trim()]" ActionTitle="[TaskTitle]" AutomaticExtractionResults="[in_ExtractionResults]" CreatedValidationAction="[CreatedTask]" DisplayMode="{x:Null}" EnableRTLControls="{x:Null}" FieldsValidationConfidence="{x:Null}" sap2010:Annotation.AnnotationText="Creates the Validation Station task in Action Center with the extracted data.&#xA;In: in_ExtractionResults, TaskTitle, in_Config(&quot;ReviewTaskCatalog&quot;), in_Config(&quot;ReviewPriority&quot;), in_Config(&quot;ReviewBucketName&quot;), in_Config(&quot;FolderName&quot;)&#xA;Out: CreatedTask" DisplayName="Create invoice validation task" OrchestratorBucketName="[in_Config(&quot;ReviewBucketName&quot;).ToString.Trim()]" OrchestratorFolderName="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="CreateValidationAction`1_1" />
+    <Assign sap2010:Annotation.AnnotationText="Reads the task ID.&#xA;In: CreatedTask&#xA;Out: out_TaskId" DisplayName="Return task ID" sap2010:WorkflowViewState.IdRef="Assign_3">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[out_TaskId]</OutArgument>
       </Assign.To>
@@ -108,19 +108,19 @@
         <InArgument x:TypeArguments="x:String">[If(CreatedTask.ActionData IsNot Nothing AndAlso CreatedTask.ActionData.Id.HasValue, CreatedTask.ActionData.Id.Value.ToString, String.Empty)]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:LogMessage DisplayName="Log task created" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot; created in Action Center: &quot; &amp; TaskTitle]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
-    <If Condition="[Not String.IsNullOrWhiteSpace(in_LocalFilePath) AndAlso File.Exists(in_LocalFilePath)]" DisplayName="If the local invoice copy exists" sap2010:WorkflowViewState.IdRef="If_2">
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the task ID and title.&#xA;In: out_TaskId, TaskTitle&#xA;Out: log line" DisplayName="Log task created" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot; created in Action Center: &quot; &amp; TaskTitle]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <If Condition="[Not String.IsNullOrWhiteSpace(in_LocalFilePath) AndAlso File.Exists(in_LocalFilePath)]" sap2010:Annotation.AnnotationText="Checks if the local file is still on disk before the job waits.&#xA;In: in_LocalFilePath&#xA;Out: nothing" DisplayName="If the local invoice copy exists" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
-          <ui:Delete ContinueOnError="True" DisplayName="Delete local invoice copy" Path="[in_LocalFilePath]" sap2010:WorkflowViewState.IdRef="Delete_1" />
+          <ui:Delete ContinueOnError="True" sap2010:Annotation.AnnotationText="Deletes the local file before the job waits.&#xA;In: in_LocalFilePath&#xA;Out: nothing" DisplayName="Delete local invoice copy" Path="[in_LocalFilePath]" sap2010:WorkflowViewState.IdRef="Delete_1" />
         </Sequence>
       </If.Then>
     </If>
-    <TryCatch sap2010:Annotation.AnnotationText="The job is suspended here until the reviewer completes the task. Reject in Validation Station raises DocumentRejectedByUserException with the reviewer's reason." DisplayName="Wait for the reviewer" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+    <TryCatch sap2010:Annotation.AnnotationText="Waits for the reviewer's decision.&#xA;&#xA;Note: The job is suspended here until the reviewer completes the task. Reject in Validation Station raises DocumentRejectedByUserException with the reviewer's reason." DisplayName="Wait for the reviewer" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Try>
         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_5">
-          <duVal:WaitForValidationAction x:TypeArguments="dux:DictionaryData" CreatedValidationAction="[CreatedTask]" DisplayName="Wait for validation task and resume" ValidatedExtractionResults="[out_ValidatedResults]" sap2010:WorkflowViewState.IdRef="WaitForValidationAction`1_1" />
-          <ui:MultipleAssign DisplayName="Set decision approved" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+          <duVal:WaitForValidationAction x:TypeArguments="dux:DictionaryData" CreatedValidationAction="[CreatedTask]" sap2010:Annotation.AnnotationText="Suspends the job until the task is completed, then resumes with the reviewed data.&#xA;In: CreatedTask&#xA;Out: out_ValidatedResults" DisplayName="Wait for validation task and resume" ValidatedExtractionResults="[out_ValidatedResults]" sap2010:WorkflowViewState.IdRef="WaitForValidationAction`1_1" />
+          <ui:MultipleAssign sap2010:Annotation.AnnotationText="The reviewer approved the invoice.&#xA;In: nothing&#xA;Out: out_Decision = &quot;Approved&quot;, out_RejectionReason = empty" DisplayName="Set decision approved" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
             <ui:MultipleAssign.AssignOperations>
               <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
                 <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -151,7 +151,7 @@
               <DelegateInArgument x:TypeArguments="uiex:DocumentRejectedByUserException" Name="rejection" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_6">
-              <ui:MultipleAssign DisplayName="Set decision rejected" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
+              <ui:MultipleAssign sap2010:Annotation.AnnotationText="The reviewer rejected the invoice.&#xA;In: rejection.DocumentRejectionReason&#xA;Out: out_Decision = &quot;Rejected&quot;, out_RejectionReason" DisplayName="Set decision rejected" sap2010:WorkflowViewState.IdRef="MultipleAssign_2">
                 <ui:MultipleAssign.AssignOperations>
                   <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
                     <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
@@ -178,11 +178,11 @@
         </Catch>
       </TryCatch.Catches>
     </TryCatch>
-    <TryCatch sap2010:Annotation.AnnotationText="The reviewer's name comes from the task in Orchestrator (needs Actions View for the robot). If it cannot be read, the decision still stands and the name is recorded as unknown." DisplayName="Read reviewer name" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+    <TryCatch sap2010:Annotation.AnnotationText="Reads who completed the task.&#xA;&#xA;Note: The reviewer's name comes from the task in Orchestrator (needs Actions View for the robot). If it cannot be read, the decision still stands and the name is recorded as unknown." DisplayName="Read reviewer name" sap2010:WorkflowViewState.IdRef="TryCatch_2">
       <TryCatch.Try>
         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
-          <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get completed task from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/odata/Tasks(&quot; &amp; out_TaskId &amp; &quot;)?$expand=AssignedToUser,LastModifierUser&quot;]" Result="[TaskJson]" StatusCode="[TaskStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_1" />
-          <Assign DisplayName="Read reviewer name from task" sap2010:WorkflowViewState.IdRef="Assign_4">
+          <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" sap2010:Annotation.AnnotationText="Calls the Orchestrator API to get the task with its user.&#xA;In: out_TaskId, in_Config(&quot;FolderName&quot;)&#xA;Out: TaskJson, TaskStatusCode" DisplayName="Get completed task from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/odata/Tasks(&quot; &amp; out_TaskId &amp; &quot;)?$expand=AssignedToUser,LastModifierUser&quot;]" Result="[TaskJson]" StatusCode="[TaskStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_1" />
+          <Assign sap2010:Annotation.AnnotationText="Reads the reviewer's name from the task JSON.&#xA;In: TaskJson, TaskStatusCode&#xA;Out: out_ReviewedBy" DisplayName="Read reviewer name from task" sap2010:WorkflowViewState.IdRef="Assign_4">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_ReviewedBy]</OutArgument>
             </Assign.To>
@@ -199,8 +199,8 @@
               <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_8">
-              <ui:LogMessage DisplayName="Log reviewer name not read" Level="Warn" Message="[&quot;Could not read the reviewer of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
-              <Assign DisplayName="Set reviewer unknown" sap2010:WorkflowViewState.IdRef="Assign_5">
+              <ui:LogMessage sap2010:Annotation.AnnotationText="Logs why the name could not be read.&#xA;In: out_TaskId, exception&#xA;Out: log line (Warn)" DisplayName="Log reviewer name not read" Level="Warn" Message="[&quot;Could not read the reviewer of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+              <Assign sap2010:Annotation.AnnotationText="Uses &quot;Unknown user&quot; when the name cannot be read.&#xA;In: nothing&#xA;Out: out_ReviewedBy" DisplayName="Set reviewer unknown" sap2010:WorkflowViewState.IdRef="Assign_5">
                 <Assign.To>
                   <OutArgument x:TypeArguments="x:String">[out_ReviewedBy]</OutArgument>
                 </Assign.To>
@@ -213,14 +213,14 @@
         </Catch>
       </TryCatch.Catches>
     </TryCatch>
-    <If sap2010:Annotation.AnnotationText="Action Center keeps the reason typed in Report issue / Reject in the task data (data.DocumentRejectionDetails.Reason); the rejection exception from the activity can arrive without it." Condition="[out_Decision = &quot;Rejected&quot; AndAlso String.IsNullOrWhiteSpace(out_RejectionReason)]" DisplayName="If the rejection reason is still missing" sap2010:WorkflowViewState.IdRef="If_3">
+    <If Condition="[out_Decision = &quot;Rejected&quot; AndAlso String.IsNullOrWhiteSpace(out_RejectionReason)]" sap2010:Annotation.AnnotationText="Reads the reason from the task data when it is rejected without a reason.&#xA;In: out_Decision, out_RejectionReason&#xA;Out: nothing&#xA;&#xA;Note: Action Center keeps the reason typed in Report issue / Reject in the task data (data.DocumentRejectionDetails.Reason); the rejection exception from the activity can arrive without it." DisplayName="If the rejection reason is still missing" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
-          <TryCatch DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="TryCatch_3">
+          <TryCatch sap2010:Annotation.AnnotationText="Tries to read the reason from the task data. A failure is only logged." DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="TryCatch_3">
             <TryCatch.Try>
               <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_10">
-                <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" DisplayName="Get task data from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/tasks/GenericTasks/GetTaskDataById?taskId=&quot; &amp; out_TaskId]" Result="[TaskDataJson]" StatusCode="[TaskDataStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_2" />
-                <Assign DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="Assign_6">
+                <ui:OrchestratorHttpRequest JSONPayload="{x:Null}" ResponseHeaders="{x:Null}" TimeoutMS="{x:Null}" sap2010:Annotation.AnnotationText="Calls the Orchestrator API to get the task data.&#xA;In: out_TaskId, in_Config(&quot;FolderName&quot;)&#xA;Out: TaskDataJson, TaskDataStatusCode" DisplayName="Get task data from Orchestrator" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Method="GET" RelativeEndpoint="[&quot;/tasks/GenericTasks/GetTaskDataById?taskId=&quot; &amp; out_TaskId]" Result="[TaskDataJson]" StatusCode="[TaskDataStatusCode]" sap2010:WorkflowViewState.IdRef="OrchestratorHttpRequest_2" />
+                <Assign sap2010:Annotation.AnnotationText="Reads the reason the reviewer typed from the task data JSON.&#xA;In: TaskDataJson, TaskDataStatusCode&#xA;Out: out_RejectionReason" DisplayName="Read rejection reason from task data" sap2010:WorkflowViewState.IdRef="Assign_6">
                   <Assign.To>
                     <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
                   </Assign.To>
@@ -237,16 +237,16 @@
                     <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
                   </ActivityAction.Argument>
                   <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_11">
-                    <ui:LogMessage DisplayName="Log rejection reason not read" Level="Warn" Message="[&quot;Could not read the rejection reason of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_4" />
+                    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs why the reason could not be read.&#xA;In: out_TaskId, exception&#xA;Out: log line (Warn)" DisplayName="Log rejection reason not read" Level="Warn" Message="[&quot;Could not read the rejection reason of task &quot; &amp; out_TaskId &amp; &quot; from Orchestrator: &quot; &amp; exception.Message]" sap2010:WorkflowViewState.IdRef="LogMessage_4" />
                   </Sequence>
                 </ActivityAction>
               </Catch>
             </TryCatch.Catches>
           </TryCatch>
-          <If Condition="[String.IsNullOrWhiteSpace(out_RejectionReason)]" DisplayName="If the reviewer gave no reason" sap2010:WorkflowViewState.IdRef="If_4">
+          <If Condition="[String.IsNullOrWhiteSpace(out_RejectionReason)]" sap2010:Annotation.AnnotationText="Checks if there is still no reason.&#xA;In: out_RejectionReason&#xA;Out: nothing" DisplayName="If the reviewer gave no reason" sap2010:WorkflowViewState.IdRef="If_4">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
-                <Assign DisplayName="Set no reason given" sap2010:WorkflowViewState.IdRef="Assign_7">
+                <Assign sap2010:Annotation.AnnotationText="Uses &quot;No reason given&quot; as the reason.&#xA;In: nothing&#xA;Out: out_RejectionReason" DisplayName="Set no reason given" sap2010:WorkflowViewState.IdRef="Assign_7">
                   <Assign.To>
                     <OutArgument x:TypeArguments="x:String">[out_RejectionReason]</OutArgument>
                   </Assign.To>
@@ -260,6 +260,6 @@
         </Sequence>
       </If.Then>
     </If>
-    <ui:LogMessage DisplayName="Log review decision" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot;: &quot; &amp; out_Decision &amp; &quot; by &quot; &amp; out_ReviewedBy &amp; If(String.IsNullOrEmpty(out_RejectionReason), String.Empty, &quot; (&quot; &amp; out_RejectionReason &amp; &quot;)&quot;)]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the task ID, the decision, the reviewer and the reason.&#xA;In: out_TaskId, out_Decision, out_ReviewedBy, out_RejectionReason&#xA;Out: log line" DisplayName="Log review decision" Level="Info" Message="[&quot;Validation task &quot; &amp; out_TaskId &amp; &quot;: &quot; &amp; out_Decision &amp; &quot; by &quot; &amp; out_ReviewedBy &amp; If(String.IsNullOrEmpty(out_RejectionReason), String.Empty, &quot; (&quot; &amp; out_RejectionReason &amp; &quot;)&quot;)]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
   </Sequence>
 </Activity>

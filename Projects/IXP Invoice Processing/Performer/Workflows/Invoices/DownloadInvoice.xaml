@@ -43,7 +43,7 @@
       <Variable x:TypeArguments="x:String" Name="LocalFilePath" />
       <Variable x:TypeArguments="scg:IEnumerable(ucas:StorageFileInfo)" Name="BucketFiles" />
     </Sequence.Variables>
-    <ui:MultipleAssign DisplayName="Build bucket and local paths" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Builds the file path in the bucket and the local path in the temp folder.&#xA;In: in_StoragePath, in_FileName, in_Config(&quot;TempFolder&quot;), in_Config(&quot;InvoiceFileExtension&quot;)&#xA;Out: BucketFilePath, LocalFilePath" DisplayName="Build bucket and local paths" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -65,16 +65,16 @@
         </scg:List>
       </ui:MultipleAssign.AssignOperations>
     </ui:MultipleAssign>
-    <ucas:ListStorageFiles Filter="{x:Null}" TimeoutMS="{x:Null}" DisplayName="List files in the invoice bucket folder" Directory="[in_StoragePath.Trim().TrimEnd(&quot;/&quot;c)]" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Recursive="False" Result="[BucketFiles]" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="ListStorageFiles_1" />
-    <If Condition="[Not BucketFiles.Any(Function(f) f.FileFullPath.Trim().TrimStart(&quot;/&quot;c).Equals(BucketFilePath.TrimStart(&quot;/&quot;c), StringComparison.OrdinalIgnoreCase))]" DisplayName="If invoice is not in the bucket" sap2010:WorkflowViewState.IdRef="If_1">
+    <ucas:ListStorageFiles Filter="{x:Null}" TimeoutMS="{x:Null}" sap2010:Annotation.AnnotationText="Lists the files in the invoice's folder in the bucket.&#xA;In: in_StoragePath, in_Config(&quot;BucketName&quot;), in_Config(&quot;FolderName&quot;)&#xA;Out: BucketFiles" DisplayName="List files in the invoice bucket folder" Directory="[in_StoragePath.Trim().TrimEnd(&quot;/&quot;c)]" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Recursive="False" Result="[BucketFiles]" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="ListStorageFiles_1" />
+    <If Condition="[Not BucketFiles.Any(Function(f) f.FileFullPath.Trim().TrimStart(&quot;/&quot;c).Equals(BucketFilePath.TrimStart(&quot;/&quot;c), StringComparison.OrdinalIgnoreCase))]" sap2010:Annotation.AnnotationText="Checks that the invoice file is really in the bucket.&#xA;In: BucketFiles, BucketFilePath&#xA;Out: nothing" DisplayName="If invoice is not in the bucket" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <Throw DisplayName="Throw file not in bucket business exception" Exception="[New BusinessRuleException(&quot;The invoice file '&quot; &amp; BucketFilePath &amp; &quot;' does not exist in storage bucket '&quot; &amp; in_Config(&quot;BucketName&quot;).ToString.Trim() &amp; &quot;'.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+          <Throw sap2010:Annotation.AnnotationText="The file is missing from the bucket.&#xA;In: BucketFilePath, in_Config(&quot;BucketName&quot;)&#xA;Out: BusinessRuleException" DisplayName="Throw file not in bucket business exception" Exception="[New BusinessRuleException(&quot;The invoice file '&quot; &amp; BucketFilePath &amp; &quot;' does not exist in storage bucket '&quot; &amp; in_Config(&quot;BucketName&quot;).ToString.Trim() &amp; &quot;'.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
         </Sequence>
       </If.Then>
     </If>
-    <ui:CreateDirectory DisplayName="Create local temp folder" Path="[Path.GetDirectoryName(LocalFilePath)]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
-    <ucas:DownloadStorageFile TimeoutMS="{x:Null}" DisplayName="Download invoice from storage bucket" Destination="[LocalFilePath]" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Path="[BucketFilePath]" Result="[out_InvoiceFile]" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="DownloadStorageFile_1" />
-    <ui:LogMessage DisplayName="Log invoice downloaded" Level="Info" Message="[&quot;Invoice downloaded from bucket path '&quot; &amp; BucketFilePath &amp; &quot;' to '&quot; &amp; LocalFilePath &amp; &quot;'.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:CreateDirectory sap2010:Annotation.AnnotationText="Creates the temp folder if it does not exist.&#xA;In: folder of LocalFilePath&#xA;Out: nothing" DisplayName="Create local temp folder" Path="[Path.GetDirectoryName(LocalFilePath)]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" />
+    <ucas:DownloadStorageFile TimeoutMS="{x:Null}" sap2010:Annotation.AnnotationText="Downloads the invoice to the temp folder.&#xA;In: BucketFilePath, LocalFilePath, in_Config(&quot;BucketName&quot;), in_Config(&quot;FolderName&quot;)&#xA;Out: out_InvoiceFile" DisplayName="Download invoice from storage bucket" Destination="[LocalFilePath]" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" Path="[BucketFilePath]" Result="[out_InvoiceFile]" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="DownloadStorageFile_1" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs where the file came from and where it was saved.&#xA;In: BucketFilePath, LocalFilePath&#xA;Out: log line" DisplayName="Log invoice downloaded" Level="Info" Message="[&quot;Invoice downloaded from bucket path '&quot; &amp; BucketFilePath &amp; &quot;' to '&quot; &amp; LocalFilePath &amp; &quot;'.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
   </Sequence>
 </Activity>

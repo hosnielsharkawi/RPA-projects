@@ -51,7 +51,7 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" Name="ExtractionResults" />
     </Sequence.Variables>
-    <p:ExtractDocumentDataWithDocumentData x:TypeArguments="dux:DictionaryData" DocumentBounds="{x:Null}" DocumentObjectModel="{x:Null}" DocumentPath="{x:Null}" DocumentText="{x:Null}" ExtractorDocumentType="{x:Null}" ExtractorResult="{x:Null}" PersistenceId="{x:Null}" PredictionId="{x:Null}" RuntimeAssetPath="{x:Null}" RuntimeTenantUrl="{x:Null}" ActivityMajorVersion="2" ApplyAutoValidation="False" DisplayName="Extract invoice with IXP" DocType="gpt_ixp_24" ExtractionResults="[ExtractionResults]" ExtractorName="gpt_ixp_24" FileInput="[in_InvoiceFile]" GenerateData="False" sap2010:WorkflowViewState.IdRef="ExtractDocumentDataWithDocumentData`1_1" ModernDocumentTypeId="00000000-0000-0000-0000-000000000000" ModernDocumentTypeName="Default" ProjectId="89ed3837-6611-80da-9b5e-c04034d1da00" ProjectName="InvoicesDataExtraction" ProjectTag="live" ProjectVersionName="live" ProjectVersionNumber="24" TimeoutInSeconds="3600">
+    <p:ExtractDocumentDataWithDocumentData x:TypeArguments="dux:DictionaryData" DocumentBounds="{x:Null}" DocumentObjectModel="{x:Null}" DocumentPath="{x:Null}" DocumentText="{x:Null}" ExtractorDocumentType="{x:Null}" ExtractorResult="{x:Null}" PersistenceId="{x:Null}" PredictionId="{x:Null}" RuntimeAssetPath="{x:Null}" RuntimeTenantUrl="{x:Null}" ActivityMajorVersion="2" ApplyAutoValidation="False" sap2010:Annotation.AnnotationText="Sends the invoice to the IXP project (live version) and gets the extracted fields and line items back.&#xA;In: in_InvoiceFile&#xA;Out: ExtractionResults" DisplayName="Extract invoice with IXP" DocType="gpt_ixp_24" ExtractionResults="[ExtractionResults]" ExtractorName="gpt_ixp_24" FileInput="[in_InvoiceFile]" GenerateData="False" sap2010:WorkflowViewState.IdRef="ExtractDocumentDataWithDocumentData`1_1" ModernDocumentTypeId="00000000-0000-0000-0000-000000000000" ModernDocumentTypeName="Default" ProjectId="89ed3837-6611-80da-9b5e-c04034d1da00" ProjectName="InvoicesDataExtraction" ProjectTag="live" ProjectVersionName="live" ProjectVersionNumber="24" TimeoutInSeconds="3600">
       <p:ExtractDocumentDataWithDocumentData.AutoValidationConfidenceThreshold>
         <InArgument x:TypeArguments="s:Nullable(x:Int32)">
           <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="0" />
@@ -61,7 +61,7 @@
         <scg:Dictionary x:TypeArguments="x:String, InArgument(x:String)" />
       </p:ExtractDocumentDataWithDocumentData.GptPromptWithVariables>
     </p:ExtractDocumentDataWithDocumentData>
-    <Assign DisplayName="Return extraction result" sap2010:WorkflowViewState.IdRef="Assign_5">
+    <Assign sap2010:Annotation.AnnotationText="Returns the result to the caller.&#xA;In: ExtractionResults&#xA;Out: out_ExtractionResults" DisplayName="Return extraction result" sap2010:WorkflowViewState.IdRef="Assign_5">
       <Assign.To>
         <OutArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)">[out_ExtractionResults]</OutArgument>
       </Assign.To>

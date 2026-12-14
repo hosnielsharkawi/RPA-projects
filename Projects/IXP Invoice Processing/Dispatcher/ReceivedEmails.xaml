@@ -154,19 +154,19 @@
           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
-      <ui:GetRobotAsset sap2010:Annotation.AnnotationText="The approved sender emails live in an Orchestrator Text asset (name in Config ApprovedEmailsAsset, folder in Config OrchestratorFolder), comma-separated." AssetName="[in_Config(&quot;ApprovedEmailsAsset&quot;).ToString.Trim()]" TimeoutMS="{x:Null}" CacheStrategy="None" DisplayName="Get approved emails asset" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
+      <ui:GetRobotAsset AssetName="[in_Config(&quot;ApprovedEmailsAsset&quot;).ToString.Trim()]" TimeoutMS="{x:Null}" CacheStrategy="None" sap2010:Annotation.AnnotationText="Reads the list of approved sender emails from an Orchestrator Text asset.&#xA;In: in_Config(&quot;ApprovedEmailsAsset&quot;), in_Config(&quot;OrchestratorFolder&quot;)&#xA;Out: ApprovedEmailsAssetValue (Object)&#xA;&#xA;Note: The approved sender emails live in an Orchestrator Text asset (name in Config ApprovedEmailsAsset, folder in Config OrchestratorFolder), comma-separated." DisplayName="Get approved emails asset" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
         <ui:GetRobotAsset.Value>
           <OutArgument x:TypeArguments="x:Object">[ApprovedEmailsAssetValue]</OutArgument>
         </ui:GetRobotAsset.Value>
       </ui:GetRobotAsset>
-      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="IMAP SEARCH: Config EmailSearchFilter (only emails with attachments) AND (FROM any approved sender). Emails without attachments stay in the Inbox untouched." DisplayName="BuildEmailSearchFilter - Invoke Workflow File (BuildEmailSearchFilter.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="BuildEmailSearchFilter.xaml">
+      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Builds the IMAP search text that keeps only emails from approved senders.&#xA;In: in_ApprovedEmails &lt;- ApprovedEmailsAssetValue, in_ExtraFilter &lt;- in_Config(&quot;EmailSearchFilter&quot;)&#xA;Out: out_FilterExpression -&gt; strFilterExpression&#xA;&#xA;Note: IMAP SEARCH: Config EmailSearchFilter (only emails with attachments) AND (FROM any approved sender). Emails without attachments stay in the Inbox untouched." DisplayName="BuildEmailSearchFilter - Invoke Workflow File (BuildEmailSearchFilter.xaml)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="BuildEmailSearchFilter.xaml">
         <ui:InvokeWorkflowFile.Arguments>
           <InArgument x:TypeArguments="x:String" x:Key="in_ApprovedEmails">[Convert.ToString(ApprovedEmailsAssetValue)]</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_ExtraFilter">[Convert.ToString(in_Config("EmailSearchFilter"))]</InArgument>
           <OutArgument x:TypeArguments="x:String" x:Key="out_FilterExpression">[strFilterExpression]</OutArgument>
         </ui:InvokeWorkflowFile.Arguments>
       </ui:InvokeWorkflowFile>
-      <ui:GetIMAPMailMessages ClientName="{x:Null}" ClientVersion="{x:Null}" DeleteMessages="{x:Null}" Email="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" DisplayName="Get emails from Inbox" EnableSSL="True" FilterExpression="[strFilterExpression]" FilterExpressionCharacterSet="US-ASCII" sap:VirtualizedContainerService.HintSize="616,236.8" sap2010:WorkflowViewState.IdRef="GetIMAPMailMessages_2" IgnoreCRL="False" MailFolder="[in_Config(&quot;InboxFolder&quot;).ToString.Trim()]" MarkAsRead="True" Messages="[listEmails]" OnlyUnreadMessages="[CBool(in_Config(&quot;OnlyUnreadEmails&quot;))]" OrderByDate="NewestFirst" SecureConnection="Auto" TimeoutMS="120000" Top="[CInt(in_Config(&quot;MaxEmailsPerRun&quot;))]" UseISConnection="True">
+      <ui:GetIMAPMailMessages ClientName="{x:Null}" ClientVersion="{x:Null}" DeleteMessages="{x:Null}" Email="{x:Null}" Password="{x:Null}" Port="{x:Null}" SecurePassword="{x:Null}" Server="{x:Null}" UseOAuth="{x:Null}" ConnectionId="4ccad896-d7f6-4dd9-b588-98097daefd17" ConnectionMode="IntegrationService" CreatedAfterSolutionSupport="True" sap2010:Annotation.AnnotationText="Gets the emails through the Integration Service mail connection, newest first, and marks them as read.&#xA;In: strFilterExpression, in_Config(&quot;InboxFolder&quot;), in_Config(&quot;OnlyUnreadEmails&quot;), in_Config(&quot;MaxEmailsPerRun&quot;)&#xA;Out: listEmails (List of MailMessage)" DisplayName="Get emails from Inbox" EnableSSL="True" FilterExpression="[strFilterExpression]" FilterExpressionCharacterSet="US-ASCII" sap:VirtualizedContainerService.HintSize="616,236.8" sap2010:WorkflowViewState.IdRef="GetIMAPMailMessages_2" IgnoreCRL="False" MailFolder="[in_Config(&quot;InboxFolder&quot;).ToString.Trim()]" MarkAsRead="True" Messages="[listEmails]" OnlyUnreadMessages="[CBool(in_Config(&quot;OnlyUnreadEmails&quot;))]" OrderByDate="NewestFirst" SecureConnection="Auto" TimeoutMS="120000" Top="[CInt(in_Config(&quot;MaxEmailsPerRun&quot;))]" UseISConnection="True">
         <ui:GetIMAPMailMessages.ConnectionDetailsBackupSlot>
           <usau:BackupSlot x:TypeArguments="umae:ConnectionDetails" StoredValue="IntegrationService">
             <usau:BackupSlot.BackupValues>
@@ -175,7 +175,7 @@
           </usau:BackupSlot>
         </ui:GetIMAPMailMessages.ConnectionDetailsBackupSlot>
       </ui:GetIMAPMailMessages>
-      <If Condition="[listEmails.Count &gt; 0]" DisplayName="If any emails were found" sap:VirtualizedContainerService.HintSize="616,788.8" sap2010:WorkflowViewState.IdRef="If_1">
+      <If Condition="[listEmails.Count &gt; 0]" sap2010:Annotation.AnnotationText="Continues only when at least one email was found.&#xA;In: listEmails.Count&#xA;Out: nothing" DisplayName="If any emails were found" sap:VirtualizedContainerService.HintSize="616,788.8" sap2010:WorkflowViewState.IdRef="If_1">
         <If.Then>
           <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,401.6" sap2010:WorkflowViewState.IdRef="Sequence_6">
             <sap:WorkflowViewStateService.ViewState>
@@ -183,8 +183,8 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:LogMessage DisplayName="Log emails found" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Received &quot; &amp; listEmails.Count.ToString() &amp; &quot; email(s) to process.&quot;]" />
-            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ProcessEmails - Invoke Workflow File (ProcessEmails.xaml)" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="ProcessEmails.xaml">
+            <ui:LogMessage sap2010:Annotation.AnnotationText="Logs how many emails will be processed.&#xA;In: listEmails.Count&#xA;Out: log line" DisplayName="Log emails found" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[&quot;Received &quot; &amp; listEmails.Count.ToString() &amp; &quot; email(s) to process.&quot;]" />
+            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Checks each email's attachments, uploads the good ones and moves the email.&#xA;In: in_Config &lt;- in_Config, in_Emails &lt;- listEmails&#xA;Out: nothing" DisplayName="ProcessEmails - Invoke Workflow File (ProcessEmails.xaml)" sap:VirtualizedContainerService.HintSize="416,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="ProcessEmails.xaml">
               <ui:InvokeWorkflowFile.Arguments>
                 <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
                 <InArgument x:TypeArguments="scg:List(snm:MailMessage)" x:Key="in_Emails">[listEmails]</InArgument>
@@ -200,7 +200,7 @@
                 <x:Boolean x:Key="IsPinned">False</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:LogMessage DisplayName="Log no emails found" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;No new emails from approved senders. Nothing to do.&quot;]" />
+            <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that there is nothing to do this run.&#xA;In: nothing&#xA;Out: log line" DisplayName="Log no emails found" sap:VirtualizedContainerService.HintSize="416,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[&quot;No new emails from approved senders. Nothing to do.&quot;]" />
           </Sequence>
         </If.Else>
       </If>

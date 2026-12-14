@@ -191,15 +191,15 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <TryCatch sap2010:Annotation.AnnotationText="Logs any error that stops the Dispatcher as Fatal, with its type and message, so the cause shows in the Orchestrator job logs; then rethrows so the job is marked Faulted." DisplayName="Try running Dispatcher" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+    <TryCatch sap2010:Annotation.AnnotationText="Runs the whole Dispatcher: load the config, then read and process the emails.&#xA;In: nothing&#xA;Out: nothing (an error stops the job as Faulted)&#xA;&#xA;Note: Logs any error that stops the Dispatcher as Fatal, with its type and message, so the cause shows in the Orchestrator job logs; then rethrows so the job is marked Faulted." DisplayName="Try running Dispatcher" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Try>
         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Config - Invoke Workflow File (Configuration\Config.xaml)" sap:VirtualizedContainerService.HintSize="449.6,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Configuration\Config.xaml">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Reads Configuration\Config.xlsx (Settings sheet) into a dictionary.&#xA;In: nothing&#xA;Out: out_Config -&gt; Config (Dictionary of setting name -&gt; value)" DisplayName="Config - Invoke Workflow File (Configuration\Config.xaml)" sap:VirtualizedContainerService.HintSize="449.6,176" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Configuration\Config.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="out_Config">[Config]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="ReceivedEmails - Invoke Workflow File (ReceivedEmails.xaml)" sap:VirtualizedContainerService.HintSize="449.6,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="ReceivedEmails.xaml">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Gets the emails from approved senders and sends their invoices to the bucket and the queue.&#xA;In: in_Config &lt;- Config&#xA;Out: nothing" DisplayName="ReceivedEmails - Invoke Workflow File (ReceivedEmails.xaml)" sap:VirtualizedContainerService.HintSize="449.6,167.2" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="ReceivedEmails.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[Config]</InArgument>
             </ui:InvokeWorkflowFile.Arguments>
@@ -213,8 +213,8 @@
               <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_3">
-              <ui:LogMessage DisplayName="Log Dispatcher stopped" Level="Fatal" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Dispatcher stopped: &quot; &amp; exception.GetType().Name &amp; &quot; - &quot; &amp; exception.Message &amp; &quot; (at &quot; &amp; If(exception.Source, &quot;unknown&quot;) &amp; &quot;)&quot;]" />
-              <Rethrow DisplayName="Fault the job" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+              <ui:LogMessage sap2010:Annotation.AnnotationText="Writes the error that stopped the Dispatcher to the Orchestrator logs (Fatal).&#xA;In: exception (type, message, source)&#xA;Out: log line" DisplayName="Log Dispatcher stopped" Level="Fatal" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Dispatcher stopped: &quot; &amp; exception.GetType().Name &amp; &quot; - &quot; &amp; exception.Message &amp; &quot; (at &quot; &amp; If(exception.Source, &quot;unknown&quot;) &amp; &quot;)&quot;]" />
+              <Rethrow sap2010:Annotation.AnnotationText="Throws the same error again so the job ends as Faulted in Orchestrator.&#xA;In: exception&#xA;Out: nothing" DisplayName="Fault the job" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
             </Sequence>
           </ActivityAction>
         </Catch>

@@ -61,7 +61,7 @@
       <Variable x:TypeArguments="local:Invoices" Name="SavedInvoice" />
       <Variable x:TypeArguments="scg:List(local:InvoiceLines)" Name="Lines" />
     </Sequence.Variables>
-    <ui:MultipleAssign DisplayName="Map invoice data to entity fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Maps the IXP fields to the Invoices entity fields and prepares the number and date converters.&#xA;In: in_Config(&quot;InvoiceFieldMap&quot;), in_Config(&quot;LineItemFieldMap&quot;), in_InvoiceFields&#xA;Out: Invoice, LineColumns, ToDecimal, ToDate" DisplayName="Map invoice data to entity fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -99,7 +99,7 @@
         </scg:List>
       </ui:MultipleAssign.AssignOperations>
     </ui:MultipleAssign>
-    <uda:QueryEntityRecords x:TypeArguments="local:Invoices" OutputRecords="[SameFileInvoices]" SortAscending="True" SortByField="{x:Null}" TotalRecords="{x:Null}" ContinueOnError="False" DisplayName="Find invoice saved from the same file" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" QueriedEntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" Skip="0" TimeoutInMs="30000" Top="1" sap2010:WorkflowViewState.IdRef="QueryEntityRecords`1_1">
+    <uda:QueryEntityRecords x:TypeArguments="local:Invoices" OutputRecords="[SameFileInvoices]" SortAscending="True" SortByField="{x:Null}" TotalRecords="{x:Null}" ContinueOnError="False" sap2010:Annotation.AnnotationText="Searches Invoices for a record with the same file hash.&#xA;In: in_FileHash&#xA;Out: SameFileInvoices" DisplayName="Find invoice saved from the same file" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" QueriedEntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" Skip="0" TimeoutInMs="30000" Top="1" sap2010:WorkflowViewState.IdRef="QueryEntityRecords`1_1">
       <uda:QueryEntityRecords.FilterArguments>
         <uda:FilterArgument FilterActivityType="{x:Null}">
           <uda:FilterArgument.Filter>
@@ -122,15 +122,15 @@
         </scg:List>
       </uda:QueryEntityRecords.FilterValues>
     </uda:QueryEntityRecords>
-    <If Condition="[SameFileInvoices IsNot Nothing AndAlso SameFileInvoices.Count &gt; 0]" DisplayName="If this file is already saved" sap2010:WorkflowViewState.IdRef="If_1">
+    <If Condition="[SameFileInvoices IsNot Nothing AndAlso SameFileInvoices.Count &gt; 0]" sap2010:Annotation.AnnotationText="Writes nothing again if this file is already saved.&#xA;In: SameFileInvoices&#xA;Out: nothing" DisplayName="If this file is already saved" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <ui:LogMessage DisplayName="Log invoice already saved" Level="Warn" Message="[&quot;Invoice file &quot; &amp; in_SourceFile &amp; &quot; is already saved in Invoices (record &quot; &amp; SameFileInvoices(0).Id.ToString &amp; &quot;); nothing is written again.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+          <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the existing record ID.&#xA;In: in_SourceFile, SameFileInvoices(0).Id&#xA;Out: log line (Warn)" DisplayName="Log invoice already saved" Level="Warn" Message="[&quot;Invoice file &quot; &amp; in_SourceFile &amp; &quot; is already saved in Invoices (record &quot; &amp; SameFileInvoices(0).Id.ToString &amp; &quot;); nothing is written again.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
         </Sequence>
       </If.Then>
       <If.Else>
         <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_3">
-          <uda:CreateEntityRecord x:TypeArguments="local:Invoices" OutputEntity="[SavedInvoice]" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" DisplayName="Create invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputEntityInFieldView="[New Invoices() With {.InvoiceNumber = Invoice(&quot;InvoiceNumber&quot;), .Vendor = If(in_Vendor Is Nothing, Nothing, New VendorsList() With {.Id = in_Vendor.Id}), .VendorCode = If(in_VendorCode, String.Empty).Trim(),.IssueDate = ToDate(Invoice(&quot;IssueDate&quot;)), .DueDate = ToDate(Invoice(&quot;DueDate&quot;)), .Description = Invoice(&quot;Description&quot;), .Subtotal = ToDecimal(Invoice(&quot;Subtotal&quot;)), .Discount = ToDecimal(Invoice(&quot;Discount&quot;)), .TaxRate = ToDecimal(Invoice(&quot;TaxRate&quot;)), .Tax = ToDecimal(Invoice(&quot;Tax&quot;)), .Total = ToDecimal(Invoice(&quot;Total&quot;)), .Currency = Invoice(&quot;Currency&quot;), .SourceFile = in_SourceFile.Trim(), .FileHash = in_FileHash.Trim()}]" IsInRecordView="[False]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateEntityRecord`1_1">
+          <uda:CreateEntityRecord x:TypeArguments="local:Invoices" OutputEntity="[SavedInvoice]" VisibleDynamicPropertiesInfo="{x:Null}" ContinueOnError="False" sap2010:Annotation.AnnotationText="Creates one record in the Invoices entity.&#xA;In: Invoice, in_Vendor, in_VendorCode, in_SourceFile, in_FileHash, ToDecimal, ToDate&#xA;Out: SavedInvoice" DisplayName="Create invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputEntityInFieldView="[New Invoices() With {.InvoiceNumber = Invoice(&quot;InvoiceNumber&quot;), .Vendor = If(in_Vendor Is Nothing, Nothing, New VendorsList() With {.Id = in_Vendor.Id}), .VendorCode = If(in_VendorCode, String.Empty).Trim(),.IssueDate = ToDate(Invoice(&quot;IssueDate&quot;)), .DueDate = ToDate(Invoice(&quot;DueDate&quot;)), .Description = Invoice(&quot;Description&quot;), .Subtotal = ToDecimal(Invoice(&quot;Subtotal&quot;)), .Discount = ToDecimal(Invoice(&quot;Discount&quot;)), .TaxRate = ToDecimal(Invoice(&quot;TaxRate&quot;)), .Tax = ToDecimal(Invoice(&quot;Tax&quot;)), .Total = ToDecimal(Invoice(&quot;Total&quot;)), .Currency = Invoice(&quot;Currency&quot;), .SourceFile = in_SourceFile.Trim(), .FileHash = in_FileHash.Trim()}]" IsInRecordView="[False]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateEntityRecord`1_1">
             <uda:CreateEntityRecord.State>
               <udam:RecordState IsInRecordView="False" RequiredFieldCount="2">
                 <udam:RecordState.SelectedFields>
@@ -210,7 +210,7 @@
               </udam:RecordState>
             </uda:CreateEntityRecord.State>
           </uda:CreateEntityRecord>
-          <Assign sap2010:Annotation.AnnotationText="One InvoiceLines record per line item, linked to the new invoice. Column names come from Config LineItemFieldMap (entity field=IXP column)." DisplayName="Build line item records" sap2010:WorkflowViewState.IdRef="Assign_1">
+          <Assign sap2010:Annotation.AnnotationText="Builds the line item records.&#xA;In: in_dt_InvoiceItems, LineColumns, SavedInvoice.Id&#xA;Out: Lines (List of InvoiceLines)&#xA;&#xA;Note: One InvoiceLines record per line item, linked to the new invoice. Column names come from Config LineItemFieldMap (entity field=IXP column)." DisplayName="Build line item records" sap2010:WorkflowViewState.IdRef="Assign_1">
             <Assign.To>
               <OutArgument x:TypeArguments="scg:List(local:InvoiceLines)">[Lines]</OutArgument>
             </Assign.To>
@@ -218,13 +218,13 @@
               <InArgument x:TypeArguments="scg:List(local:InvoiceLines)">[in_dt_InvoiceItems.Rows.Cast(Of DataRow)().Select(Function(row, index) New InvoiceLines() With {.Invoice = New Invoices() With {.Id = SavedInvoice.Id}, .LineNo = index + 1, .Item = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Item")), row(LineColumns("Item")).ToString.Trim(), String.Empty), .Description = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Description")), row(LineColumns("Description")).ToString.Trim(), String.Empty), .Quantity = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Quantity")), ToDecimal(row(LineColumns("Quantity")).ToString), Nothing), .Rate = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Rate")), ToDecimal(row(LineColumns("Rate")).ToString), Nothing), .Amount = If(in_dt_InvoiceItems.Columns.Contains(LineColumns("Amount")), ToDecimal(row(LineColumns("Amount")).ToString), Nothing)}).ToList()]</InArgument>
             </Assign.Value>
           </Assign>
-          <If Condition="[Lines.Count &gt; 0]" DisplayName="If the invoice has line items" sap2010:WorkflowViewState.IdRef="If_3">
+          <If Condition="[Lines.Count &gt; 0]" sap2010:Annotation.AnnotationText="Saves line items only when there are some.&#xA;In: Lines.Count&#xA;Out: nothing" DisplayName="If the invoice has line items" sap2010:WorkflowViewState.IdRef="If_3">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
-                <TryCatch sap2010:Annotation.AnnotationText="If the line items cannot be saved, the invoice record just created is deleted again, so a retry starts clean. The original exception is rethrown." DisplayName="Save line items or undo the invoice" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                <TryCatch sap2010:Annotation.AnnotationText="Saves the line items.&#xA;&#xA;Note: If the line items cannot be saved, the invoice record just created is deleted again, so a retry starts clean. The original exception is rethrown." DisplayName="Save line items or undo the invoice" sap2010:WorkflowViewState.IdRef="TryCatch_1">
                   <TryCatch.Try>
                     <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_6">
-                      <uda:CreateMultipleEntityRecords x:TypeArguments="local:InvoiceLines" FailedRecords="{x:Null}" OutputRecords="{x:Null}" ContinueBatchOnFailure="False" ContinueOnError="False" DisplayName="Create line item records" EntityId="667a4585-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputRecords="[Lines]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateMultipleEntityRecords`1_1" />
+                      <uda:CreateMultipleEntityRecords x:TypeArguments="local:InvoiceLines" FailedRecords="{x:Null}" OutputRecords="{x:Null}" ContinueBatchOnFailure="False" ContinueOnError="False" sap2010:Annotation.AnnotationText="Creates all line items in the InvoiceLines entity in one call.&#xA;In: Lines&#xA;Out: nothing" DisplayName="Create line item records" EntityId="667a4585-0ff3-f111-91f2-000d3ab0541e" ExpansionDepth="1" InputRecords="[Lines]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="CreateMultipleEntityRecords`1_1" />
                     </Sequence>
                   </TryCatch.Try>
                   <TryCatch.Catches>
@@ -234,9 +234,9 @@
                           <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
                         </ActivityAction.Argument>
                         <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_7">
-                          <ui:LogMessage DisplayName="Log line items failed" Level="Error" Message="[&quot;Saving the line items failed; deleting invoice record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;. &quot; &amp; exception.ToString()]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
-                          <uda:DeleteEntityRecord x:TypeArguments="local:Invoices" ContinueOnError="True" DisplayName="Delete the new invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" RecordId="[SavedInvoice.Id]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="DeleteEntityRecord`1_1" />
-                          <Rethrow DisplayName="Rethrow line items error" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                          <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the error and the invoice record that will be deleted.&#xA;In: SavedInvoice.Id, exception&#xA;Out: log line (Error)" DisplayName="Log line items failed" Level="Error" Message="[&quot;Saving the line items failed; deleting invoice record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;. &quot; &amp; exception.ToString()]" sap2010:WorkflowViewState.IdRef="LogMessage_2" />
+                          <uda:DeleteEntityRecord x:TypeArguments="local:Invoices" ContinueOnError="True" sap2010:Annotation.AnnotationText="Deletes the invoice record so no half-saved invoice stays.&#xA;In: SavedInvoice.Id&#xA;Out: nothing" DisplayName="Delete the new invoice record" EntityId="22187a76-0ff3-f111-91f2-000d3ab0541e" RecordId="[SavedInvoice.Id]" TimeoutInMs="30000" sap2010:WorkflowViewState.IdRef="DeleteEntityRecord`1_1" />
+                          <Rethrow sap2010:Annotation.AnnotationText="Throws the same error again.&#xA;In: exception&#xA;Out: nothing" DisplayName="Rethrow line items error" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
                         </Sequence>
                       </ActivityAction>
                     </Catch>
@@ -245,7 +245,7 @@
               </Sequence>
             </If.Then>
           </If>
-          <ui:LogMessage DisplayName="Log invoice saved" Level="Info" Message="[&quot;Invoice &quot; &amp; Invoice(&quot;InvoiceNumber&quot;) &amp; &quot; saved to Data Service (record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;) with &quot; &amp; Lines.Count.ToString &amp; &quot; line items.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+          <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the invoice number, record ID and number of line items.&#xA;In: Invoice(&quot;InvoiceNumber&quot;), SavedInvoice.Id, Lines.Count&#xA;Out: log line" DisplayName="Log invoice saved" Level="Info" Message="[&quot;Invoice &quot; &amp; Invoice(&quot;InvoiceNumber&quot;) &amp; &quot; saved to Data Service (record &quot; &amp; SavedInvoice.Id.ToString &amp; &quot;) with &quot; &amp; Lines.Count.ToString &amp; &quot; line items.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
         </Sequence>
       </If.Else>
     </If>

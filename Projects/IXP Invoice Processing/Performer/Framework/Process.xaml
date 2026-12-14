@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:dux="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:local="clr-namespace:IXP_Invoices_Performer;assembly=DataService.IXP_Invoices_Performer" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Process" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:i="clr-namespace:IXP_Invoices_Performer;assembly=DataService.IXP_Invoices_Performer" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uisad="clr-namespace:UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction;assembly=UiPath.IntelligentOCR.StudioWeb.Activities" xmlns:upr="clr-namespace:UiPath.Platform.ResourceHandling;assembly=UiPath.Platform" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property sap2010:Annotation.AnnotationText="Transaction item to be processed." Name="in_TransactionItem" Type="InArgument(ui:QueueItem)" />
     <x:Property sap2010:Annotation.AnnotationText="Dictionary structure to store configuration data of the process (settings, constants and assets)." Name="in_Config" Type="InArgument(scg:Dictionary(x:String, x:Object))" />
@@ -10,6 +10,9 @@
   <sap2010:WorkflowViewState.IdRef>ProcessTransaction_1</sap2010:WorkflowViewState.IdRef>
   <TextExpression.NamespacesForImplementation>
     <scg:List x:TypeArguments="x:String" Capacity="32">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>IXP_Invoices_Performer</x:String>
       <x:String>Microsoft.VisualBasic</x:String>
       <x:String>Microsoft.VisualBasic.Activities</x:String>
       <x:String>System</x:String>
@@ -18,16 +21,16 @@
       <x:String>System.Activities.Statements</x:String>
       <x:String>System.Collections</x:String>
       <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
       <x:String>System.Data</x:String>
       <x:String>System.Globalization</x:String>
       <x:String>System.IO</x:String>
       <x:String>System.Linq</x:String>
       <x:String>UiPath.Core</x:String>
       <x:String>UiPath.Core.Activities</x:String>
-      <x:String>UiPath.Platform.ResourceHandling</x:String>
       <x:String>UiPath.DataService.Definition</x:String>
       <x:String>UiPath.IntelligentOCR.StudioWeb.Activities.DataExtraction</x:String>
-      <x:String>IXP_Invoices_Performer</x:String>
+      <x:String>UiPath.Platform.ResourceHandling</x:String>
     </scg:List>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -50,6 +53,8 @@
       <AssemblyReference>UiPath.DataService.Definition</AssemblyReference>
       <AssemblyReference>DataService.IXP_Invoices_Performer</AssemblyReference>
       <AssemblyReference>UiPath.IntelligentOCR.StudioWeb.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
     </scg:List>
   </TextExpression.ReferencesForImplementation>
   <Sequence sap2010:Annotation.AnnotationText="Processes one invoice queue item:&#xA;download from the storage bucket -&gt; extract with IXP -&gt; stop non-invoices -&gt; stop duplicates -&gt; check the vendor and the invoice math and the review threshold -&gt; human review in Action Center when needed -&gt; save to Data Service -&gt; return the output (decision and reviewer).&#xA;&#xA;BusinessRuleException: the item is skipped (Business Exception), also for a reviewer rejection. Any other exception: system exception, retried by the queue.&#xA;While a review is open the job is suspended (persistence) and the item stays In Progress." DisplayName="Process" sap2010:WorkflowViewState.IdRef="Sequence_1">
@@ -60,14 +65,14 @@
       <Variable x:TypeArguments="x:String" Name="LocalInvoicePath" />
       <Variable x:TypeArguments="x:Object" Name="ReviewThresholdAssetValue" />
       <Variable x:TypeArguments="x:Decimal" Name="ReviewThreshold" />
-      <Variable x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" Name="ExtractionResults" />
-      <Variable x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" Name="ValidatedResults" />
+      <Variable x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" Name="ExtractionResults" />
+      <Variable x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" Name="ValidatedResults" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="InvoiceFields" />
       <Variable x:TypeArguments="sd:DataTable" Name="dt_InvoiceItems" />
       <Variable x:TypeArguments="x:String" Name="InvoiceNumber" />
       <Variable x:TypeArguments="x:String" Name="VendorCode" />
       <Variable x:TypeArguments="x:Boolean" Name="AlreadySaved" />
-      <Variable x:TypeArguments="local:VendorsList" Name="Vendor" />
+      <Variable x:TypeArguments="i:VendorsList" Name="Vendor" />
       <Variable x:TypeArguments="x:String" Name="VendorIssue" />
       <Variable x:TypeArguments="scg:List(x:String)" Name="ReviewReasons" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="FieldNotes" />
@@ -76,15 +81,20 @@
       <Variable x:TypeArguments="x:String" Name="RejectionReason" />
       <Variable x:TypeArguments="x:String" Name="ReviewTaskId" />
     </Sequence.Variables>
-    <ui:LogMessage DisplayName="Log Message Process Start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
-    <If Condition="[String.IsNullOrWhiteSpace(Convert.ToString(If(in_TransactionItem.SpecificContent.ContainsKey(&quot;StoragePath&quot;), in_TransactionItem.SpecificContent(&quot;StoragePath&quot;), Nothing))) OrElse String.IsNullOrWhiteSpace(Convert.ToString(If(in_TransactionItem.SpecificContent.ContainsKey(&quot;OriginalFileName&quot;), in_TransactionItem.SpecificContent(&quot;OriginalFileName&quot;), Nothing)))]" DisplayName="If queue item lacks StoragePath or OriginalFileName" sap2010:WorkflowViewState.IdRef="If_2">
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that one invoice queue item started.&#xA;In: nothing&#xA;Out: log line" DisplayName="Log Message Process Start" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Started Process&quot;]" />
+    <If Condition="[String.IsNullOrWhiteSpace(Convert.ToString(If(in_TransactionItem.SpecificContent.ContainsKey(&quot;StoragePath&quot;), in_TransactionItem.SpecificContent(&quot;StoragePath&quot;), Nothing))) OrElse String.IsNullOrWhiteSpace(Convert.ToString(If(in_TransactionItem.SpecificContent.ContainsKey(&quot;OriginalFileName&quot;), in_TransactionItem.SpecificContent(&quot;OriginalFileName&quot;), Nothing)))]" sap2010:Annotation.AnnotationText="Checks that the queue item has the two fields the Dispatcher writes.&#xA;In: in_TransactionItem.SpecificContent&#xA;Out: nothing" DisplayName="If queue item lacks StoragePath or OriginalFileName" sap2010:WorkflowViewState.IdRef="If_2">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
-          <Throw DisplayName="Throw invalid queue item business exception" Exception="[New BusinessRuleException(&quot;The queue item has no StoragePath or OriginalFileName in its Specific Content.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+          <Throw sap2010:Annotation.AnnotationText="The queue item is missing a field, so it cannot be processed.&#xA;In: nothing&#xA;Out: BusinessRuleException" DisplayName="Throw invalid queue item business exception" Exception="[New BusinessRuleException(&quot;The queue item has no StoragePath or OriginalFileName in its Specific Content.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
         </Sequence>
       </If.Then>
     </If>
-    <ui:MultipleAssign DisplayName="Read queue item fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Reads where the invoice is in the bucket and its file name.&#xA;In: in_TransactionItem.SpecificContent(&quot;StoragePath&quot;), (&quot;OriginalFileName&quot;)&#xA;Out: StoragePath, InvoiceFileName" DisplayName="Read queue item fields" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -106,12 +116,12 @@
         </scg:List>
       </ui:MultipleAssign.AssignOperations>
     </ui:MultipleAssign>
-    <ui:GetRobotAsset sap2010:Annotation.AnnotationText="Review threshold lives in an Orchestrator asset (name in Config InvoiceReviewThresholdAsset, folder in Config FolderName)." AssetName="[in_Config(&quot;InvoiceReviewThresholdAsset&quot;).ToString.Trim()]" TimeoutMS="{x:Null}" CacheStrategy="None" DisplayName="Get review threshold asset" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
+    <ui:GetRobotAsset TimeoutMS="{x:Null}" AssetName="[in_Config(&quot;InvoiceReviewThresholdAsset&quot;).ToString.Trim()]" CacheStrategy="None" sap2010:Annotation.AnnotationText="Reads the amount limit above which an invoice needs a human review.&#xA;In: in_Config(&quot;InvoiceReviewThresholdAsset&quot;), in_Config(&quot;FolderName&quot;)&#xA;Out: ReviewThresholdAssetValue&#xA;&#xA;Note: Review threshold lives in an Orchestrator asset (name in Config InvoiceReviewThresholdAsset, folder in Config FolderName)." DisplayName="Get review threshold asset" FolderPath="[in_Config(&quot;FolderName&quot;).ToString.Trim()]" sap2010:WorkflowViewState.IdRef="GetRobotAsset_1">
       <ui:GetRobotAsset.Value>
         <OutArgument x:TypeArguments="x:Object">[ReviewThresholdAssetValue]</OutArgument>
       </ui:GetRobotAsset.Value>
     </ui:GetRobotAsset>
-    <Assign DisplayName="Read review threshold" sap2010:WorkflowViewState.IdRef="Assign_2">
+    <Assign sap2010:Annotation.AnnotationText="Turns the asset value into a number.&#xA;In: ReviewThresholdAssetValue&#xA;Out: ReviewThreshold (Decimal)" DisplayName="Read review threshold" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Decimal">[ReviewThreshold]</OutArgument>
       </Assign.To>
@@ -119,10 +129,10 @@
         <InArgument x:TypeArguments="x:Decimal">[Convert.ToDecimal(ReviewThresholdAssetValue, CultureInfo.InvariantCulture)]</InArgument>
       </Assign.Value>
     </Assign>
-    <TryCatch sap2010:Annotation.AnnotationText="The Catch only removes the local copy of the invoice and rethrows the original exception unchanged, so the framework still classifies it (business or system). A Finally would not run here, because the exception leaves this workflow file." DisplayName="Process invoice" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+    <TryCatch sap2010:Annotation.AnnotationText="Runs all invoice steps and always deletes the local copy at the end.&#xA;&#xA;Note: The Catch only removes the local copy of the invoice and rethrows the original exception unchanged, so the framework still classifies it (business or system). A Finally would not run here, because the exception leaves this workflow file." DisplayName="Process invoice" sap2010:WorkflowViewState.IdRef="TryCatch_1">
       <TryCatch.Try>
         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
-          <ui:InvokeWorkflowFile DisplayName="Invoke DownloadInvoice workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\DownloadInvoice.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Downloads the invoice from the storage bucket.&#xA;In: in_Config, in_StoragePath &lt;- StoragePath, in_FileName &lt;- InvoiceFileName&#xA;Out: out_InvoiceFile -&gt; InvoiceFile" DisplayName="Invoke DownloadInvoice workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Workflows\Invoices\DownloadInvoice.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_StoragePath">[StoragePath]</InArgument>
@@ -130,7 +140,7 @@
               <OutArgument x:TypeArguments="upr:ILocalResource" x:Key="out_InvoiceFile">[InvoiceFile]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <Assign DisplayName="Keep local invoice path" sap2010:WorkflowViewState.IdRef="Assign_3">
+          <Assign sap2010:Annotation.AnnotationText="Keeps the local path so the file can be deleted later.&#xA;In: InvoiceFile.LocalPath&#xA;Out: LocalInvoicePath" DisplayName="Keep local invoice path" sap2010:WorkflowViewState.IdRef="Assign_3">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[LocalInvoicePath]</OutArgument>
             </Assign.To>
@@ -138,14 +148,14 @@
               <InArgument x:TypeArguments="x:String">[InvoiceFile.LocalPath]</InArgument>
             </Assign.Value>
           </Assign>
-          <ui:InvokeWorkflowFile DisplayName="Invoke ExtractInvoiceData workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ExtractInvoiceData.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Extracts the invoice data with the IXP model.&#xA;In: in_Config, in_InvoiceFile &lt;- InvoiceFile&#xA;Out: out_ExtractionResults -&gt; ExtractionResults" DisplayName="Invoke ExtractInvoiceData workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Workflows\Invoices\ExtractInvoiceData.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
               <InArgument x:TypeArguments="upr:ILocalResource" x:Key="in_InvoiceFile">[InvoiceFile]</InArgument>
-              <OutArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" x:Key="out_ExtractionResults">[ExtractionResults]</OutArgument>
+              <OutArgument x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" x:Key="out_ExtractionResults">[ExtractionResults]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <Assign sap2010:Annotation.AnnotationText="The job may be suspended for a review later on; only plain values are kept from here on (the file is referenced by its path)." DisplayName="Release local file reference" sap2010:WorkflowViewState.IdRef="Assign_4">
+          <Assign sap2010:Annotation.AnnotationText="Clears the file variable.&#xA;In: nothing&#xA;Out: InvoiceFile = Nothing&#xA;&#xA;Note: The job may be suspended for a review later on; only plain values are kept from here on (the file is referenced by its path)." DisplayName="Release local file reference" sap2010:WorkflowViewState.IdRef="Assign_4">
             <Assign.To>
               <OutArgument x:TypeArguments="upr:ILocalResource">[InvoiceFile]</OutArgument>
             </Assign.To>
@@ -153,22 +163,22 @@
               <InArgument x:TypeArguments="upr:ILocalResource">[Nothing]</InArgument>
             </Assign.Value>
           </Assign>
-          <ui:InvokeWorkflowFile DisplayName="Invoke ReadExtractionResults workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadExtractionResults.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Turns the IXP result into a fields dictionary and a line items table.&#xA;In: in_Config, in_ExtractionResults &lt;- ExtractionResults&#xA;Out: out_InvoiceFields -&gt; InvoiceFields, out_dt_InvoiceItems -&gt; dt_InvoiceItems" DisplayName="Invoke ReadExtractionResults workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadExtractionResults.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-              <InArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" x:Key="in_ExtractionResults">[ExtractionResults]</InArgument>
+              <InArgument x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" x:Key="in_ExtractionResults">[ExtractionResults]</InArgument>
               <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="out_InvoiceFields">[InvoiceFields]</OutArgument>
               <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_dt_InvoiceItems">[dt_InvoiceItems]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile DisplayName="Invoke ValidateInvoiceData workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateInvoiceData.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Stops documents that are not invoices.&#xA;In: in_Config, in_InvoiceFields &lt;- InvoiceFields, in_dt_InvoiceItems &lt;- dt_InvoiceItems&#xA;Out: nothing (throws BusinessRuleException)" DisplayName="Invoke ValidateInvoiceData workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateInvoiceData.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_InvoiceFields">[InvoiceFields]</InArgument>
               <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_InvoiceItems">[dt_InvoiceItems]</InArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile DisplayName="Invoke ReadInvoiceKeys workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadInvoiceKeys.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_8">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Reads the invoice number and vendor ID.&#xA;In: in_Config, in_InvoiceFields &lt;- InvoiceFields&#xA;Out: out_InvoiceNumber -&gt; InvoiceNumber, out_VendorCode -&gt; VendorCode" DisplayName="Invoke ReadInvoiceKeys workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_8" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadInvoiceKeys.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
               <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_InvoiceFields">[InvoiceFields]</InArgument>
@@ -176,7 +186,7 @@
               <OutArgument x:TypeArguments="x:String" x:Key="out_VendorCode">[VendorCode]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <ui:InvokeWorkflowFile DisplayName="Invoke CheckDuplicateInvoice workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckDuplicateInvoice.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_9">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Checks Data Service for the same file or the same invoice number for this vendor.&#xA;In: in_InvoiceNumber &lt;- InvoiceNumber, in_VendorCode &lt;- VendorCode, in_FileHash &lt;- queue Reference&#xA;Out: out_AlreadySaved -&gt; AlreadySaved" DisplayName="Invoke CheckDuplicateInvoice workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_9" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckDuplicateInvoice.xaml">
             <ui:InvokeWorkflowFile.Arguments>
               <InArgument x:TypeArguments="x:String" x:Key="in_InvoiceNumber">[InvoiceNumber]</InArgument>
               <InArgument x:TypeArguments="x:String" x:Key="in_VendorCode">[VendorCode]</InArgument>
@@ -184,10 +194,10 @@
               <OutArgument x:TypeArguments="x:Boolean" x:Key="out_AlreadySaved">[AlreadySaved]</OutArgument>
             </ui:InvokeWorkflowFile.Arguments>
           </ui:InvokeWorkflowFile>
-          <If Condition="[AlreadySaved]" DisplayName="If this invoice file is already saved" sap2010:WorkflowViewState.IdRef="If_4">
+          <If Condition="[AlreadySaved]" sap2010:Annotation.AnnotationText="Same file saved before (a retry): skip review and save.&#xA;In: AlreadySaved&#xA;Out: nothing" DisplayName="If this invoice file is already saved" sap2010:WorkflowViewState.IdRef="If_4">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
-                <Assign DisplayName="Set decision already saved" sap2010:WorkflowViewState.IdRef="Assign_5">
+                <Assign sap2010:Annotation.AnnotationText="Marks the result as already saved for the output.&#xA;In: nothing&#xA;Out: ReviewDecision = &quot;AlreadySaved&quot;" DisplayName="Set decision already saved" sap2010:WorkflowViewState.IdRef="Assign_5">
                   <Assign.To>
                     <OutArgument x:TypeArguments="x:String">[ReviewDecision]</OutArgument>
                   </Assign.To>
@@ -199,14 +209,14 @@
             </If.Then>
             <If.Else>
               <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_11">
-                <ui:InvokeWorkflowFile DisplayName="Invoke ValidateVendor workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateVendor.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5">
+                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Looks up the vendor in VendorsList.&#xA;In: in_VendorId &lt;- VendorCode&#xA;Out: out_Vendor -&gt; Vendor, out_VendorIssue -&gt; VendorIssue" DisplayName="Invoke ValidateVendor workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_5" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateVendor.xaml">
                   <ui:InvokeWorkflowFile.Arguments>
                     <InArgument x:TypeArguments="x:String" x:Key="in_VendorId">[VendorCode]</InArgument>
-                    <OutArgument x:TypeArguments="local:VendorsList" x:Key="out_Vendor">[Vendor]</OutArgument>
+                    <OutArgument x:TypeArguments="i:VendorsList" x:Key="out_Vendor">[Vendor]</OutArgument>
                     <OutArgument x:TypeArguments="x:String" x:Key="out_VendorIssue">[VendorIssue]</OutArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
-                <ui:InvokeWorkflowFile DisplayName="Invoke CheckInvoiceForReview workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckInvoiceForReview.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_10">
+                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Collects every reason the invoice needs a human review.&#xA;In: in_Config, in_InvoiceFields, in_dt_InvoiceItems, in_VendorIssue &lt;- VendorIssue, in_ReviewThreshold &lt;- ReviewThreshold&#xA;Out: out_ReviewReasons -&gt; ReviewReasons, out_FieldNotes -&gt; FieldNotes" DisplayName="Invoke CheckInvoiceForReview workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_10" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckInvoiceForReview.xaml">
                   <ui:InvokeWorkflowFile.Arguments>
                     <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
                     <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_InvoiceFields">[InvoiceFields]</InArgument>
@@ -217,40 +227,40 @@
                     <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="out_FieldNotes">[FieldNotes]</OutArgument>
                   </ui:InvokeWorkflowFile.Arguments>
                 </ui:InvokeWorkflowFile>
-                <If Condition="[ReviewReasons.Count &gt; 0]" DisplayName="If the invoice needs human review" sap2010:WorkflowViewState.IdRef="If_5">
+                <If Condition="[ReviewReasons.Count &gt; 0]" sap2010:Annotation.AnnotationText="Sends the invoice to Action Center only when there is at least one reason.&#xA;In: ReviewReasons.Count&#xA;Out: nothing" DisplayName="If the invoice needs human review" sap2010:WorkflowViewState.IdRef="If_5">
                   <If.Then>
                     <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
-                      <ui:InvokeWorkflowFile DisplayName="Invoke ReviewInvoice workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReviewInvoice.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_11">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Creates the Action Center validation task and waits for the reviewer.&#xA;In: in_Config, in_ExtractionResults &lt;- ExtractionResults, in_ReviewReasons, in_FieldNotes, in_InvoiceLabel (number | vendor), in_LocalFilePath &lt;- LocalInvoicePath&#xA;Out: out_ValidatedResults -&gt; ValidatedResults, out_Decision -&gt; ReviewDecision, out_ReviewedBy -&gt; ReviewedBy, out_RejectionReason -&gt; RejectionReason, out_TaskId -&gt; ReviewTaskId" DisplayName="Invoke ReviewInvoice workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_11" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReviewInvoice.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-                          <InArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" x:Key="in_ExtractionResults">[ExtractionResults]</InArgument>
+                          <InArgument x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" x:Key="in_ExtractionResults">[ExtractionResults]</InArgument>
                           <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_ReviewReasons">[ReviewReasons]</InArgument>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_FieldNotes">[FieldNotes]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_InvoiceLabel">[If(InvoiceNumber = String.Empty, InvoiceFileName, InvoiceNumber) &amp; " | " &amp; If(VendorCode = String.Empty, "no vendor", VendorCode)]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_LocalFilePath">[LocalInvoicePath]</InArgument>
-                          <OutArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" x:Key="out_ValidatedResults">[ValidatedResults]</OutArgument>
+                          <OutArgument x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" x:Key="out_ValidatedResults">[ValidatedResults]</OutArgument>
                           <OutArgument x:TypeArguments="x:String" x:Key="out_Decision">[ReviewDecision]</OutArgument>
                           <OutArgument x:TypeArguments="x:String" x:Key="out_ReviewedBy">[ReviewedBy]</OutArgument>
                           <OutArgument x:TypeArguments="x:String" x:Key="out_RejectionReason">[RejectionReason]</OutArgument>
                           <OutArgument x:TypeArguments="x:String" x:Key="out_TaskId">[ReviewTaskId]</OutArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
-                      <If Condition="[ReviewDecision = &quot;Rejected&quot;]" DisplayName="If the reviewer rejected the invoice" sap2010:WorkflowViewState.IdRef="If_6">
+                      <If Condition="[ReviewDecision = &quot;Rejected&quot;]" sap2010:Annotation.AnnotationText="Checks the reviewer's decision.&#xA;In: ReviewDecision&#xA;Out: nothing" DisplayName="If the reviewer rejected the invoice" sap2010:WorkflowViewState.IdRef="If_6">
                         <If.Then>
                           <Sequence sap2010:Annotation.AnnotationText="Rejected invoices are not saved. The queue item ends as Business Exception with the reviewer's name and reason." DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
-                            <Throw DisplayName="Throw rejected by reviewer business exception" Exception="[New BusinessRuleException(&quot;Rejected in Action Center by &quot; &amp; ReviewedBy &amp; &quot; (task &quot; &amp; ReviewTaskId &amp; &quot;): &quot; &amp; RejectionReason)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+                            <Throw sap2010:Annotation.AnnotationText="Ends the queue item as Business Exception with the reviewer's name, task and reason.&#xA;In: ReviewedBy, ReviewTaskId, RejectionReason&#xA;Out: BusinessRuleException" DisplayName="Throw rejected by reviewer business exception" Exception="[New BusinessRuleException(&quot;Rejected in Action Center by &quot; &amp; ReviewedBy &amp; &quot; (task &quot; &amp; ReviewTaskId &amp; &quot;): &quot; &amp; RejectionReason)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
                           </Sequence>
                         </If.Then>
                       </If>
-                      <ui:InvokeWorkflowFile sap2010:Annotation.AnnotationText="Approved: continue with the reviewer's corrected data." DisplayName="Invoke ReadExtractionResults workflow (reviewed data)" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadExtractionResults.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_12">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Reads the fields again from the reviewer's corrected data.&#xA;In: in_Config, in_ExtractionResults &lt;- ValidatedResults&#xA;Out: out_InvoiceFields -&gt; InvoiceFields, out_dt_InvoiceItems -&gt; dt_InvoiceItems&#xA;&#xA;Note: Approved: continue with the reviewer's corrected data." DisplayName="Invoke ReadExtractionResults workflow (reviewed data)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_12" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadExtractionResults.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
-                          <InArgument x:TypeArguments="dux:IDocumentData(dux:DictionaryData)" x:Key="in_ExtractionResults">[ValidatedResults]</InArgument>
+                          <InArgument x:TypeArguments="uisad:IDocumentData(uisad:DictionaryData)" x:Key="in_ExtractionResults">[ValidatedResults]</InArgument>
                           <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="out_InvoiceFields">[InvoiceFields]</OutArgument>
                           <OutArgument x:TypeArguments="sd:DataTable" x:Key="out_dt_InvoiceItems">[dt_InvoiceItems]</OutArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
-                      <ui:InvokeWorkflowFile DisplayName="Invoke ReadInvoiceKeys workflow (reviewed data)" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadInvoiceKeys.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_13">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Reads the invoice number and vendor ID again from the corrected data.&#xA;In: in_Config, in_InvoiceFields &lt;- InvoiceFields&#xA;Out: out_InvoiceNumber -&gt; InvoiceNumber, out_VendorCode -&gt; VendorCode" DisplayName="Invoke ReadInvoiceKeys workflow (reviewed data)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_13" UnSafe="False" WorkflowFileName="Workflows\Invoices\ReadInvoiceKeys.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_InvoiceFields">[InvoiceFields]</InArgument>
@@ -258,7 +268,7 @@
                           <OutArgument x:TypeArguments="x:String" x:Key="out_VendorCode">[VendorCode]</OutArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
-                      <ui:InvokeWorkflowFile sap2010:Annotation.AnnotationText="The reviewer may have corrected the invoice number or vendor ID: check duplicates again." DisplayName="Invoke CheckDuplicateInvoice workflow (reviewed data)" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckDuplicateInvoice.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_14">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Checks for duplicates again.&#xA;In: in_InvoiceNumber, in_VendorCode, in_FileHash &lt;- queue Reference&#xA;Out: out_AlreadySaved -&gt; AlreadySaved&#xA;&#xA;Note: The reviewer may have corrected the invoice number or vendor ID: check duplicates again." DisplayName="Invoke CheckDuplicateInvoice workflow (reviewed data)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_14" UnSafe="False" WorkflowFileName="Workflows\Invoices\CheckDuplicateInvoice.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="x:String" x:Key="in_InvoiceNumber">[InvoiceNumber]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_VendorCode">[VendorCode]</InArgument>
@@ -266,25 +276,25 @@
                           <OutArgument x:TypeArguments="x:Boolean" x:Key="out_AlreadySaved">[AlreadySaved]</OutArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
-                      <ui:InvokeWorkflowFile sap2010:Annotation.AnnotationText="Check the vendor again: it may have been added to VendorsList during the review. Still missing -&gt; saved without a vendor link and flagged in the output." DisplayName="Invoke ValidateVendor workflow (reviewed data)" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateVendor.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_15">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Looks up the vendor again.&#xA;In: in_VendorId &lt;- VendorCode&#xA;Out: out_Vendor -&gt; Vendor, out_VendorIssue -&gt; VendorIssue&#xA;&#xA;Note: Check the vendor again: it may have been added to VendorsList during the review. Still missing -&gt; saved without a vendor link and flagged in the output." DisplayName="Invoke ValidateVendor workflow (reviewed data)" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_15" UnSafe="False" WorkflowFileName="Workflows\Invoices\ValidateVendor.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="x:String" x:Key="in_VendorId">[VendorCode]</InArgument>
-                          <OutArgument x:TypeArguments="local:VendorsList" x:Key="out_Vendor">[Vendor]</OutArgument>
+                          <OutArgument x:TypeArguments="i:VendorsList" x:Key="out_Vendor">[Vendor]</OutArgument>
                           <OutArgument x:TypeArguments="x:String" x:Key="out_VendorIssue">[VendorIssue]</OutArgument>
                         </ui:InvokeWorkflowFile.Arguments>
                       </ui:InvokeWorkflowFile>
                     </Sequence>
                   </If.Then>
                 </If>
-                <If Condition="[Not AlreadySaved]" DisplayName="If the invoice is not saved yet" sap2010:WorkflowViewState.IdRef="If_7">
+                <If Condition="[Not AlreadySaved]" sap2010:Annotation.AnnotationText="Saves only if this file is not in Data Service yet.&#xA;In: AlreadySaved&#xA;Out: nothing" DisplayName="If the invoice is not saved yet" sap2010:WorkflowViewState.IdRef="If_7">
                   <If.Then>
                     <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_14">
-                      <ui:InvokeWorkflowFile DisplayName="Invoke SaveInvoice workflow" UnSafe="False" WorkflowFileName="Workflows\Invoices\SaveInvoice.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6">
+                      <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" sap2010:Annotation.AnnotationText="Saves the invoice and its line items to Data Service.&#xA;In: in_Config, in_InvoiceFields, in_dt_InvoiceItems, in_Vendor &lt;- Vendor, in_VendorCode, in_FileHash &lt;- queue Reference, in_SourceFile &lt;- InvoiceFileName&#xA;Out: nothing (records in Invoices and InvoiceLines)" DisplayName="Invoke SaveInvoice workflow" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6" UnSafe="False" WorkflowFileName="Workflows\Invoices\SaveInvoice.xaml">
                         <ui:InvokeWorkflowFile.Arguments>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)" x:Key="in_Config">[in_Config]</InArgument>
                           <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_InvoiceFields">[InvoiceFields]</InArgument>
                           <InArgument x:TypeArguments="sd:DataTable" x:Key="in_dt_InvoiceItems">[dt_InvoiceItems]</InArgument>
-                          <InArgument x:TypeArguments="local:VendorsList" x:Key="in_Vendor">[Vendor]</InArgument>
+                          <InArgument x:TypeArguments="i:VendorsList" x:Key="in_Vendor">[Vendor]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_VendorCode">[VendorCode]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_FileHash">[in_TransactionItem.Reference.Trim()]</InArgument>
                           <InArgument x:TypeArguments="x:String" x:Key="in_SourceFile">[InvoiceFileName]</InArgument>
@@ -296,10 +306,10 @@
               </Sequence>
             </If.Else>
           </If>
-          <If Condition="[Not String.IsNullOrWhiteSpace(LocalInvoicePath) AndAlso File.Exists(LocalInvoicePath)]" DisplayName="If local invoice copy exists" sap2010:WorkflowViewState.IdRef="If_3">
+          <If Condition="[Not String.IsNullOrWhiteSpace(LocalInvoicePath) AndAlso File.Exists(LocalInvoicePath)]" sap2010:Annotation.AnnotationText="Checks if the downloaded file is still on disk.&#xA;In: LocalInvoicePath&#xA;Out: nothing" DisplayName="If local invoice copy exists" sap2010:WorkflowViewState.IdRef="If_3">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
-                <ui:Delete ContinueOnError="True" DisplayName="Delete local invoice copy" Path="[LocalInvoicePath]" sap2010:WorkflowViewState.IdRef="Delete_1" />
+                <ui:Delete ResourceFile="{x:Null}" ContinueOnError="True" sap2010:Annotation.AnnotationText="Deletes the local copy after a successful run.&#xA;In: LocalInvoicePath&#xA;Out: nothing" DisplayName="Delete local invoice copy" sap2010:WorkflowViewState.IdRef="Delete_1" Path="[LocalInvoicePath]" />
               </Sequence>
             </If.Then>
           </If>
@@ -312,21 +322,21 @@
               <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_15">
-              <ui:LogMessage DisplayName="Log cleanup after failure" Level="Warn" Message="[&quot;Invoice processing stopped (&quot; &amp; exception.GetType().Name &amp; &quot;); removing the local invoice copy before rethrowing.&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_4" />
-              <If Condition="[Not String.IsNullOrWhiteSpace(LocalInvoicePath) AndAlso File.Exists(LocalInvoicePath)]" DisplayName="If local invoice copy exists after failure" sap2010:WorkflowViewState.IdRef="If_8">
+              <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that processing stopped and the local copy will be removed.&#xA;In: exception type&#xA;Out: log line (Warn)" DisplayName="Log cleanup after failure" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Warn" Message="[&quot;Invoice processing stopped (&quot; &amp; exception.GetType().Name &amp; &quot;); removing the local invoice copy before rethrowing.&quot;]" />
+              <If Condition="[Not String.IsNullOrWhiteSpace(LocalInvoicePath) AndAlso File.Exists(LocalInvoicePath)]" sap2010:Annotation.AnnotationText="Checks if the downloaded file is still on disk after the error.&#xA;In: LocalInvoicePath&#xA;Out: nothing" DisplayName="If local invoice copy exists after failure" sap2010:WorkflowViewState.IdRef="If_8">
                 <If.Then>
                   <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_16">
-                    <ui:Delete ContinueOnError="True" DisplayName="Delete local invoice copy after failure" Path="[LocalInvoicePath]" sap2010:WorkflowViewState.IdRef="Delete_2" />
+                    <ui:Delete ResourceFile="{x:Null}" ContinueOnError="True" sap2010:Annotation.AnnotationText="Deletes the local copy after a failed run.&#xA;In: LocalInvoicePath&#xA;Out: nothing" DisplayName="Delete local invoice copy after failure" sap2010:WorkflowViewState.IdRef="Delete_2" Path="[LocalInvoicePath]" />
                   </Sequence>
                 </If.Then>
               </If>
-              <Rethrow DisplayName="Rethrow original exception" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+              <Rethrow sap2010:Annotation.AnnotationText="Throws the same error again so the framework sets the right status (business or system).&#xA;In: exception&#xA;Out: nothing" DisplayName="Rethrow original exception" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
             </Sequence>
           </ActivityAction>
         </Catch>
       </TryCatch.Catches>
     </TryCatch>
-    <Assign sap2010:Annotation.AnnotationText="Queue item Output: every extracted field, the line item count, the source file, and the review flags (decision, reviewer, task, reasons, vendor link)." DisplayName="Build transaction output" sap2010:WorkflowViewState.IdRef="Assign_1">
+    <Assign sap2010:Annotation.AnnotationText="Builds the queue item Output.&#xA;In: InvoiceFields, dt_InvoiceItems, InvoiceFileName, ReviewDecision, ReviewedBy, ReviewTaskId, ReviewReasons, Vendor&#xA;Out: out_TransactionOutput&#xA;&#xA;Note: Queue item Output: every extracted field, the line item count, the source file, and the review flags (decision, reviewer, task, reasons, vendor link)." DisplayName="Build transaction output" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[out_TransactionOutput]</OutArgument>
       </Assign.To>
@@ -334,6 +344,6 @@
         <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Object)">[InvoiceFields.Select(Function(kv) New KeyValuePair(Of String, Object)(kv.Key, kv.Value)).Concat({New KeyValuePair(Of String, Object)("LineItemsCount", dt_InvoiceItems.Rows.Count), New KeyValuePair(Of String, Object)("SourceFile", InvoiceFileName), New KeyValuePair(Of String, Object)("ReviewDecision", ReviewDecision), New KeyValuePair(Of String, Object)("ReviewedBy", If(ReviewedBy, String.Empty)), New KeyValuePair(Of String, Object)("ReviewTaskId", If(ReviewTaskId, String.Empty)), New KeyValuePair(Of String, Object)("ReviewReasons", If(ReviewReasons Is Nothing, String.Empty, String.Join(" | ", ReviewReasons))), New KeyValuePair(Of String, Object)("VendorLinked", Vendor IsNot Nothing), New KeyValuePair(Of String, Object)("VendorIssue", If(VendorIssue, String.Empty))}).GroupBy(Function(kv) kv.Key).ToDictionary(Function(g) g.Key, Function(g) g.Last().Value)]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:LogMessage DisplayName="Log Message Process End" Level="Info" Message="[&quot;Finished processing invoice &quot; &amp; InvoiceFileName &amp; &quot; (review: &quot; &amp; ReviewDecision &amp; If(String.IsNullOrEmpty(ReviewedBy), String.Empty, &quot; by &quot; &amp; ReviewedBy) &amp; If(Vendor Is Nothing AndAlso ReviewDecision &lt;&gt; &quot;AlreadySaved&quot;, &quot;; saved without vendor link: &quot; &amp; VendorIssue, String.Empty) &amp; &quot;)&quot;]" sap2010:WorkflowViewState.IdRef="LogMessage_3" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the invoice finished and the review result.&#xA;In: InvoiceFileName, ReviewDecision, ReviewedBy&#xA;Out: log line" DisplayName="Log Message Process End" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Info" Message="[&quot;Finished processing invoice &quot; &amp; InvoiceFileName &amp; &quot; (review: &quot; &amp; ReviewDecision &amp; If(String.IsNullOrEmpty(ReviewedBy), String.Empty, &quot; by &quot; &amp; ReviewedBy) &amp; If(Vendor Is Nothing AndAlso ReviewDecision &lt;&gt; &quot;AlreadySaved&quot;, &quot;; saved without vendor link: &quot; &amp; VendorIssue, String.Empty) &amp; &quot;)&quot;]" />
   </Sequence>
 </Activity>

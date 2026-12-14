@@ -49,7 +49,7 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="s:String[]" Name="arrApprovedEmails" />
     </Sequence.Variables>
-    <Assign DisplayName="Split approved emails" sap2010:WorkflowViewState.IdRef="Assign_1">
+    <Assign sap2010:Annotation.AnnotationText="Splits the asset text on commas or semicolons, trims each email and removes blanks and repeats.&#xA;In: in_ApprovedEmails&#xA;Out: arrApprovedEmails (String array)" DisplayName="Split approved emails" sap2010:WorkflowViewState.IdRef="Assign_1">
       <Assign.To>
         <OutArgument x:TypeArguments="s:String[]">[arrApprovedEmails]</OutArgument>
       </Assign.To>
@@ -57,14 +57,14 @@
         <InArgument x:TypeArguments="s:String[]">[If(in_ApprovedEmails, String.Empty).Split({","c, ";"c}, StringSplitOptions.RemoveEmptyEntries).Select(Function(e) e.Trim()).Where(Function(e) e &lt;&gt; String.Empty).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()]</InArgument>
       </Assign.Value>
     </Assign>
-    <If Condition="[arrApprovedEmails.Length = 0]" DisplayName="If no approved senders" sap2010:WorkflowViewState.IdRef="If_1">
+    <If Condition="[arrApprovedEmails.Length = 0]" sap2010:Annotation.AnnotationText="Stops the run if the asset has no emails in it.&#xA;In: arrApprovedEmails.Length&#xA;Out: nothing" DisplayName="If no approved senders" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <Throw DisplayName="Throw no approved senders" Exception="[New BusinessRuleException(&quot;The approved senders asset is empty: add at least one sender email (comma-separated) before running the Dispatcher.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+          <Throw sap2010:Annotation.AnnotationText="Asks for at least one sender email in the asset.&#xA;In: nothing&#xA;Out: BusinessRuleException" DisplayName="Throw no approved senders" Exception="[New BusinessRuleException(&quot;The approved senders asset is empty: add at least one sender email (comma-separated) before running the Dispatcher.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
         </Sequence>
       </If.Then>
     </If>
-    <Assign DisplayName="Build IMAP search expression" sap2010:WorkflowViewState.IdRef="Assign_2">
+    <Assign sap2010:Annotation.AnnotationText="Joins the extra filter and one FROM per sender, with the OR prefixes IMAP needs.&#xA;In: in_ExtraFilter, arrApprovedEmails&#xA;Out: out_FilterExpression" DisplayName="Build IMAP search expression" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[out_FilterExpression]</OutArgument>
       </Assign.To>
@@ -72,6 +72,6 @@
         <InArgument x:TypeArguments="x:String">[(If(in_ExtraFilter, String.Empty).Trim() &amp; " " &amp; String.Join(" ", Enumerable.Repeat("OR", arrApprovedEmails.Length - 1).Concat(arrApprovedEmails.Select(Function(e) "FROM """ &amp; e &amp; """")))).Trim()]</InArgument>
       </Assign.Value>
     </Assign>
-    <ui:LogMessage DisplayName="Log search filter" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Searching for emails from &quot; &amp; arrApprovedEmails.Length.ToString() &amp; &quot; approved sender(s). Filter: &quot; &amp; out_FilterExpression]" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the number of senders and the final filter.&#xA;In: arrApprovedEmails, out_FilterExpression&#xA;Out: log line" DisplayName="Log search filter" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Searching for emails from &quot; &amp; arrApprovedEmails.Length.ToString() &amp; &quot; approved sender(s). Filter: &quot; &amp; out_FilterExpression]" />
   </Sequence>
 </Activity>

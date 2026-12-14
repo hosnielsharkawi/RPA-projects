@@ -126,10 +126,10 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <TryCatch sap2010:Annotation.AnnotationText="Email Date headers often carry a weekday and a trailing comment such as &quot;(UTC)&quot;, which DateTime.Parse rejects. Both are stripped before parsing; an unreadable date keeps the raw header text instead of failing the email." DisplayName="Try reading the email date" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+    <TryCatch sap2010:Annotation.AnnotationText="Reads the date the email was received.&#xA;&#xA;Note: Email Date headers often carry a weekday and a trailing comment such as &quot;(UTC)&quot;, which DateTime.Parse rejects. Both are stripped before parsing; an unreadable date keeps the raw header text instead of failing the email." DisplayName="Try reading the email date" sap2010:WorkflowViewState.IdRef="TryCatch_2">
       <TryCatch.Try>
         <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_13">
-          <Assign DisplayName="Parse email Date header" sap2010:WorkflowViewState.IdRef="Assign_1">
+          <Assign sap2010:Annotation.AnnotationText="Turns the email Date header into a readable date.&#xA;In: in_MailMessage.Headers(&quot;Date&quot;)&#xA;Out: strReceivedAt" DisplayName="Parse email Date header" sap2010:WorkflowViewState.IdRef="Assign_1">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[strReceivedAt]</OutArgument>
             </Assign.To>
@@ -146,7 +146,7 @@
               <DelegateInArgument x:TypeArguments="s:FormatException" Name="exception" />
             </ActivityAction.Argument>
             <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_14">
-              <Assign DisplayName="Keep raw Date header" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign sap2010:Annotation.AnnotationText="The date could not be parsed, so the raw header text is kept.&#xA;In: in_MailMessage.Headers(&quot;Date&quot;)&#xA;Out: strReceivedAt" DisplayName="Keep raw Date header" sap2010:WorkflowViewState.IdRef="Assign_2">
                 <Assign.To>
                   <OutArgument x:TypeArguments="x:String">[strReceivedAt]</OutArgument>
                 </Assign.To>
@@ -159,7 +159,7 @@
         </Catch>
       </TryCatch.Catches>
     </TryCatch>
-    <ui:ForEach x:TypeArguments="upr:ILocalResource" CurrentIndex="{x:Null}" DisplayName="For Each attachment" sap:VirtualizedContainerService.HintSize="521.6,2686.4" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[in_Attachments]">
+    <ui:ForEach x:TypeArguments="upr:ILocalResource" CurrentIndex="{x:Null}" sap2010:Annotation.AnnotationText="Goes through the saved attachments one by one.&#xA;In: in_Attachments&#xA;Out: currentFile (one local file per loop)" DisplayName="For Each attachment" sap:VirtualizedContainerService.HintSize="521.6,2686.4" sap2010:WorkflowViewState.IdRef="ForEach`1_2" Values="[in_Attachments]">
       <ui:ForEach.Body>
         <ActivityAction x:TypeArguments="upr:ILocalResource">
           <ActivityAction.Argument>
@@ -171,7 +171,7 @@
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <TryCatch DisplayName="Try uploading and queueing file" sap:VirtualizedContainerService.HintSize="486.4,2504.8" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+            <TryCatch sap2010:Annotation.AnnotationText="Hashes, uploads and queues one attachment. A duplicate is skipped, other Orchestrator errors stop the run.&#xA;In: currentFile&#xA;Out: nothing" DisplayName="Try uploading and queueing file" sap:VirtualizedContainerService.HintSize="486.4,2504.8" sap2010:WorkflowViewState.IdRef="TryCatch_1">
               <sap:WorkflowViewStateService.ViewState>
                 <scg:Dictionary x:TypeArguments="x:String, x:Object">
                   <x:Boolean x:Key="IsExpanded">True</x:Boolean>
@@ -185,7 +185,7 @@
                       <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                     </scg:Dictionary>
                   </sap:WorkflowViewStateService.ViewState>
-                  <uca:KeyedHashFile Encoding="{x:Null}" FilePath="{x:Null}" Key="{x:Null}" KeySecureString="{x:Null}" Algorithm="SHA256" DisplayName="Hash attachment (SHA256)" FileInputModeSwitch="FilePath" sap:VirtualizedContainerService.HintSize="451.2,226.4" sap2010:WorkflowViewState.IdRef="KeyedHashFile_2" InputFile="[currentFile]" KeyEncodingString="65001" KeyInputModeSwitch="Key" Result="[strHash]">
+                  <uca:KeyedHashFile Encoding="{x:Null}" FilePath="{x:Null}" Key="{x:Null}" KeySecureString="{x:Null}" Algorithm="SHA256" sap2010:Annotation.AnnotationText="Makes a SHA256 hash of the file. The hash is the file's ID in the bucket and the queue item Reference, so the same file is never queued twice.&#xA;In: currentFile&#xA;Out: strHash" DisplayName="Hash attachment (SHA256)" FileInputModeSwitch="FilePath" sap:VirtualizedContainerService.HintSize="451.2,226.4" sap2010:WorkflowViewState.IdRef="KeyedHashFile_2" InputFile="[currentFile]" KeyEncodingString="65001" KeyInputModeSwitch="Key" Result="[strHash]">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -193,7 +193,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </uca:KeyedHashFile>
-                  <ucas:UploadStorageFile Path="{x:Null}" sap2010:Annotation.AnnotationText="Upload first, then add the queue item: a queue item is only created once its file is in the bucket. Re-uploading a duplicate writes the same content to the same path." Destination="[in_Config(&quot;BucketRootFolder&quot;).ToString.Trim().TrimEnd(&quot;/&quot;c) + &quot;/&quot; + strHash]" DisplayName="Upload attachment to bucket" FileName="[currentFile.getName]" FileResource="[currentFile]" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap:VirtualizedContainerService.HintSize="451.2,331.2" sap2010:WorkflowViewState.IdRef="UploadStorageFile_2" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" TimeoutMS="120000">
+                  <ucas:UploadStorageFile Path="{x:Null}" Destination="[in_Config(&quot;BucketRootFolder&quot;).ToString.Trim().TrimEnd(&quot;/&quot;c) + &quot;/&quot; + strHash]" sap2010:Annotation.AnnotationText="Uploads the file to the storage bucket.&#xA;In: currentFile, in_Config(&quot;BucketName&quot;), in_Config(&quot;OrchestratorFolder&quot;), path BucketRootFolder/strHash&#xA;Out: nothing&#xA;&#xA;Note: Upload first, then add the queue item: a queue item is only created once its file is in the bucket. Re-uploading a duplicate writes the same content to the same path." DisplayName="Upload attachment to bucket" FileName="[currentFile.getName]" FileResource="[currentFile]" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap:VirtualizedContainerService.HintSize="451.2,331.2" sap2010:WorkflowViewState.IdRef="UploadStorageFile_2" StorageBucketName="[in_Config(&quot;BucketName&quot;).ToString.Trim()]" TimeoutMS="120000">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -201,7 +201,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </ucas:UploadStorageFile>
-                  <ui:LogMessage DisplayName="Log file uploaded" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_9" Message="[&quot;The file &quot; &amp; currentFile.getName &amp; &quot; has been uploaded to storage bucket.&quot;]">
+                  <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the file is in the bucket.&#xA;In: currentFile name&#xA;Out: log line" DisplayName="Log file uploaded" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_9" Message="[&quot;The file &quot; &amp; currentFile.getName &amp; &quot; has been uploaded to storage bucket.&quot;]">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -209,7 +209,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </ui:LogMessage>
-                  <ui:AddQueueItem TimeoutMS="{x:Null}" ContinueOnError="False" DisplayName="Add invoice to queue" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap:VirtualizedContainerService.HintSize="451.2,175.2" sap2010:WorkflowViewState.IdRef="AddQueueItem_2" Priority="Normal" QueueType="[in_Config(&quot;QueueName&quot;).ToString.Trim()]" Reference="[strHash]">
+                  <ui:AddQueueItem TimeoutMS="{x:Null}" ContinueOnError="False" sap2010:Annotation.AnnotationText="Adds one queue item for the Performer with Reference = strHash.&#xA;In: in_Config(&quot;QueueName&quot;), in_Config(&quot;OrchestratorFolder&quot;), strHash, in_MailMessage, currentFile&#xA;Out: queue item with StoragePath, OriginalFileName, MessageId, SenderAddress, ReceivedAt, FileSizeKB, Subject" DisplayName="Add invoice to queue" FolderPath="[in_Config(&quot;OrchestratorFolder&quot;).ToString.Trim()]" sap:VirtualizedContainerService.HintSize="451.2,175.2" sap2010:WorkflowViewState.IdRef="AddQueueItem_2" Priority="Normal" QueueType="[in_Config(&quot;QueueName&quot;).ToString.Trim()]" Reference="[strHash]">
                     <ui:AddQueueItem.ItemInformation>
                       <InArgument x:TypeArguments="x:String" x:Key="StoragePath">[in_Config("BucketRootFolder").ToString.Trim().TrimEnd("/"c) + "/" + strHash]</InArgument>
                       <InArgument x:TypeArguments="x:String" x:Key="OriginalFileName">[currentFile.getName]</InArgument>
@@ -226,7 +226,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </ui:AddQueueItem>
-                  <ui:LogMessage DisplayName="Log queue item added" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_8" Message="[&quot;The metadata of file &quot; &amp; currentFile.getName &amp; &quot; has been added to the queue.&quot;]">
+                  <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the file's queue item was added.&#xA;In: currentFile name&#xA;Out: log line" DisplayName="Log queue item added" sap:VirtualizedContainerService.HintSize="451.2,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_8" Message="[&quot;The metadata of file &quot; &amp; currentFile.getName &amp; &quot; has been added to the queue.&quot;]">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -234,7 +234,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </ui:LogMessage>
-                  <ui:DeleteFileX Path="{x:Null}" DisplayName="Delete local attachment" FileResource="[currentFile]" sap:VirtualizedContainerService.HintSize="451.2,123.2" sap2010:WorkflowViewState.IdRef="DeleteFileX_3">
+                  <ui:DeleteFileX Path="{x:Null}" sap2010:Annotation.AnnotationText="Deletes the local temp copy after it is uploaded and queued.&#xA;In: currentFile&#xA;Out: nothing" DisplayName="Delete local attachment" FileResource="[currentFile]" sap:VirtualizedContainerService.HintSize="451.2,123.2" sap2010:WorkflowViewState.IdRef="DeleteFileX_3">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -242,7 +242,7 @@
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
                   </ui:DeleteFileX>
-                  <ui:LogMessage DisplayName="Log local attachment deleted" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_10" Message="[&quot;The file &quot; &amp; currentFile.getName &amp; &quot; has been deleted from local temp.&quot;]">
+                  <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that the temp file was deleted.&#xA;In: currentFile name&#xA;Out: log line" DisplayName="Log local attachment deleted" sap:VirtualizedContainerService.HintSize="451.2,165.6" sap2010:WorkflowViewState.IdRef="LogMessage_10" Message="[&quot;The file &quot; &amp; currentFile.getName &amp; &quot; has been deleted from local temp.&quot;]">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -264,7 +264,7 @@
                           <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                         </scg:Dictionary>
                       </sap:WorkflowViewStateService.ViewState>
-                      <If DisplayName="If the reference is already queued" Condition="[exception.Message.Contains(&quot;1016&quot;) OrElse exception.Message.Contains(&quot;Duplicate Reference&quot;)]" sap:VirtualizedContainerService.HintSize="451.2,792.8" sap2010:WorkflowViewState.IdRef="If_2">
+                      <If sap2010:Annotation.AnnotationText="Checks if Orchestrator refused the item because the same Reference already exists (error 1016).&#xA;In: exception.Message&#xA;Out: nothing" DisplayName="If the reference is already queued" Condition="[exception.Message.Contains(&quot;1016&quot;) OrElse exception.Message.Contains(&quot;Duplicate Reference&quot;)]" sap:VirtualizedContainerService.HintSize="451.2,792.8" sap2010:WorkflowViewState.IdRef="If_2">
                         <If.Then>
                           <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="449.6,348.8" sap2010:WorkflowViewState.IdRef="Sequence_11">
                             <sap:WorkflowViewStateService.ViewState>
@@ -272,8 +272,8 @@
                                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                               </scg:Dictionary>
                             </sap:WorkflowViewStateService.ViewState>
-                            <ui:LogMessage DisplayName="Log duplicate reference" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_7" Level="Warn" Message="[&quot;Skipping item. Queue item already exists in Orchestrator with Reference: &quot; + strHash]" />
-                            <ui:DeleteFileX Path="{x:Null}" DisplayName="Delete local duplicate attachment" FileResource="[currentFile]" sap:VirtualizedContainerService.HintSize="416,114.4" sap2010:WorkflowViewState.IdRef="DeleteFileX_4">
+                            <ui:LogMessage sap2010:Annotation.AnnotationText="Logs that this file was already queued before and is skipped.&#xA;In: strHash&#xA;Out: log line (Warn)" DisplayName="Log duplicate reference" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_7" Level="Warn" Message="[&quot;Skipping item. Queue item already exists in Orchestrator with Reference: &quot; + strHash]" />
+                            <ui:DeleteFileX Path="{x:Null}" sap2010:Annotation.AnnotationText="Deletes the temp copy of the duplicate file.&#xA;In: currentFile&#xA;Out: nothing" DisplayName="Delete local duplicate attachment" FileResource="[currentFile]" sap:VirtualizedContainerService.HintSize="416,114.4" sap2010:WorkflowViewState.IdRef="DeleteFileX_4">
                               <sap:WorkflowViewStateService.ViewState>
                                 <scg:Dictionary x:TypeArguments="x:String, x:Object">
                                   <x:Boolean x:Key="IsExpanded">False</x:Boolean>
@@ -291,8 +291,8 @@
                                 <x:Boolean x:Key="IsPinned">False</x:Boolean>
                               </scg:Dictionary>
                             </sap:WorkflowViewStateService.ViewState>
-                            <ui:LogMessage DisplayName="Log Orchestrator error" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_11" Level="Error" Message="[&quot;Could not queue file &quot; &amp; currentFile.getName &amp; &quot; (Reference &quot; &amp; strHash &amp; &quot;): &quot; &amp; exception.ToString()]" />
-                            <Rethrow DisplayName="Rethrow Orchestrator error" sap:VirtualizedContainerService.HintSize="416,48" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
+                            <ui:LogMessage sap2010:Annotation.AnnotationText="Logs the full Orchestrator error for this file.&#xA;In: currentFile name, strHash, exception&#xA;Out: log line (Error)" DisplayName="Log Orchestrator error" sap:VirtualizedContainerService.HintSize="416,174.4" sap2010:WorkflowViewState.IdRef="LogMessage_11" Level="Error" Message="[&quot;Could not queue file &quot; &amp; currentFile.getName &amp; &quot; (Reference &quot; &amp; strHash &amp; &quot;): &quot; &amp; exception.ToString()]" />
+                            <Rethrow sap2010:Annotation.AnnotationText="Throws the error again so the run stops and the email stays in the Inbox.&#xA;In: exception&#xA;Out: nothing" DisplayName="Rethrow Orchestrator error" sap:VirtualizedContainerService.HintSize="416,48" sap2010:WorkflowViewState.IdRef="Rethrow_1" />
                           </Sequence>
                         </If.Else>
                       </If>

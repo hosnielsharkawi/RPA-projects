@@ -37,7 +37,7 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="InvoiceNumberField" />
     </Sequence.Variables>
-    <ui:MultipleAssign DisplayName="Read invoice number and vendor ID" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Finds which IXP field holds the invoice number from InvoiceFieldMap, then reads the invoice number and the vendor ID. A missing value becomes empty text.&#xA;In: in_Config(&quot;InvoiceFieldMap&quot;), in_Config(&quot;VendorIdField&quot;), in_InvoiceFields&#xA;Out: InvoiceNumberField, out_InvoiceNumber, out_VendorCode" DisplayName="Read invoice number and vendor ID" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">

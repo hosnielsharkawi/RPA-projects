@@ -43,7 +43,7 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="scg:IList(local:VendorsList)" Name="Vendors" />
     </Sequence.Variables>
-    <ui:MultipleAssign DisplayName="Start with no vendor and no issue" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+    <ui:MultipleAssign sap2010:Annotation.AnnotationText="Resets the outputs before the checks.&#xA;In: nothing&#xA;Out: out_Vendor = Nothing, out_VendorIssue = empty" DisplayName="Start with no vendor and no issue" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
       <ui:MultipleAssign.AssignOperations>
         <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
           <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
@@ -65,10 +65,10 @@
         </scg:List>
       </ui:MultipleAssign.AssignOperations>
     </ui:MultipleAssign>
-    <If Condition="[String.IsNullOrWhiteSpace(in_VendorId)]" DisplayName="If the invoice has no vendor ID" sap2010:WorkflowViewState.IdRef="If_1">
+    <If Condition="[String.IsNullOrWhiteSpace(in_VendorId)]" sap2010:Annotation.AnnotationText="Checks if the invoice has a vendor ID at all.&#xA;In: in_VendorId&#xA;Out: nothing" DisplayName="If the invoice has no vendor ID" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
         <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <Assign DisplayName="Set issue no vendor ID" sap2010:WorkflowViewState.IdRef="Assign_2">
+          <Assign sap2010:Annotation.AnnotationText="Records the problem so the invoice goes to review.&#xA;In: nothing&#xA;Out: out_VendorIssue" DisplayName="Set issue no vendor ID" sap2010:WorkflowViewState.IdRef="Assign_2">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[out_VendorIssue]</OutArgument>
             </Assign.To>
@@ -80,7 +80,7 @@
       </If.Then>
       <If.Else>
         <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_6">
-          <uda:QueryEntityRecords x:TypeArguments="local:VendorsList" OutputRecords="[Vendors]" SortAscending="True" SortByField="{x:Null}" TotalRecords="{x:Null}" ContinueOnError="False" DisplayName="Find vendor in VendorsList" EntityId="67e1d4ea-c1c4-f111-bf5b-000d3a66d571" ExpansionDepth="1" QueriedEntityId="67e1d4ea-c1c4-f111-bf5b-000d3a66d571" Skip="0" TimeoutInMs="30000" Top="2" sap2010:WorkflowViewState.IdRef="QueryEntityRecords`1_1">
+          <uda:QueryEntityRecords x:TypeArguments="local:VendorsList" OutputRecords="[Vendors]" SortAscending="True" SortByField="{x:Null}" TotalRecords="{x:Null}" ContinueOnError="False" sap2010:Annotation.AnnotationText="Searches the VendorsList entity in Data Service by VendorId.&#xA;In: in_VendorId&#xA;Out: Vendors" DisplayName="Find vendor in VendorsList" EntityId="67e1d4ea-c1c4-f111-bf5b-000d3a66d571" ExpansionDepth="1" QueriedEntityId="67e1d4ea-c1c4-f111-bf5b-000d3a66d571" Skip="0" TimeoutInMs="30000" Top="2" sap2010:WorkflowViewState.IdRef="QueryEntityRecords`1_1">
             <uda:QueryEntityRecords.FilterArguments>
               <uda:FilterArgument FilterActivityType="{x:Null}">
                 <uda:FilterArgument.Filter>
@@ -103,17 +103,17 @@
               </scg:List>
             </uda:QueryEntityRecords.FilterValues>
           </uda:QueryEntityRecords>
-          <If sap2010:Annotation.AnnotationText="VendorsList must hold each VendorId once; otherwise the invoice cannot be linked to the right vendor without fixing the list." Condition="[Vendors IsNot Nothing AndAlso Vendors.Count &gt; 1]" DisplayName="If the vendor ID is in VendorsList more than once" sap2010:WorkflowViewState.IdRef="If_4">
+          <If Condition="[Vendors IsNot Nothing AndAlso Vendors.Count &gt; 1]" sap2010:Annotation.AnnotationText="Checks that the vendor ID is not in the list twice.&#xA;In: Vendors.Count&#xA;Out: nothing&#xA;&#xA;Note: VendorsList must hold each VendorId once; otherwise the invoice cannot be linked to the right vendor without fixing the list." DisplayName="If the vendor ID is in VendorsList more than once" sap2010:WorkflowViewState.IdRef="If_4">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
-                <Throw DisplayName="Throw ambiguous vendor business exception" Exception="[New BusinessRuleException(&quot;Vendor '&quot; &amp; in_VendorId.Trim() &amp; &quot;' appears more than once in VendorsList; cannot tell which vendor the invoice belongs to.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+                <Throw sap2010:Annotation.AnnotationText="Stops the item because the vendor list must be fixed first.&#xA;In: in_VendorId&#xA;Out: BusinessRuleException" DisplayName="Throw ambiguous vendor business exception" Exception="[New BusinessRuleException(&quot;Vendor '&quot; &amp; in_VendorId.Trim() &amp; &quot;' appears more than once in VendorsList; cannot tell which vendor the invoice belongs to.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
               </Sequence>
             </If.Then>
           </If>
-          <If Condition="[Vendors Is Nothing OrElse Vendors.Count = 0]" DisplayName="If the vendor is not in VendorsList" sap2010:WorkflowViewState.IdRef="If_2">
+          <If Condition="[Vendors Is Nothing OrElse Vendors.Count = 0]" sap2010:Annotation.AnnotationText="Checks if the vendor was found.&#xA;In: Vendors&#xA;Out: nothing" DisplayName="If the vendor is not in VendorsList" sap2010:WorkflowViewState.IdRef="If_2">
             <If.Then>
               <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
-                <Assign DisplayName="Set issue vendor not found" sap2010:WorkflowViewState.IdRef="Assign_3">
+                <Assign sap2010:Annotation.AnnotationText="Records the problem so the invoice goes to review.&#xA;In: in_VendorId&#xA;Out: out_VendorIssue" DisplayName="Set issue vendor not found" sap2010:WorkflowViewState.IdRef="Assign_3">
                   <Assign.To>
                     <OutArgument x:TypeArguments="x:String">[out_VendorIssue]</OutArgument>
                   </Assign.To>
@@ -125,10 +125,10 @@
             </If.Then>
             <If.Else>
               <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_7">
-                <If Condition="[Vendors(0).Active.GetValueOrDefault(False)]" DisplayName="If the vendor is active" sap2010:WorkflowViewState.IdRef="If_3">
+                <If Condition="[Vendors(0).Active.GetValueOrDefault(False)]" sap2010:Annotation.AnnotationText="Checks the Active flag of the vendor.&#xA;In: Vendors(0).Active&#xA;Out: nothing" DisplayName="If the vendor is active" sap2010:WorkflowViewState.IdRef="If_3">
                   <If.Then>
                     <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
-                      <Assign DisplayName="Return the vendor record" sap2010:WorkflowViewState.IdRef="Assign_1">
+                      <Assign sap2010:Annotation.AnnotationText="Returns the vendor so the invoice can be linked to it.&#xA;In: Vendors(0)&#xA;Out: out_Vendor" DisplayName="Return the vendor record" sap2010:WorkflowViewState.IdRef="Assign_1">
                         <Assign.To>
                           <OutArgument x:TypeArguments="local:VendorsList">[out_Vendor]</OutArgument>
                         </Assign.To>
@@ -140,7 +140,7 @@
                   </If.Then>
                   <If.Else>
                     <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_8">
-                      <Assign DisplayName="Set issue vendor inactive" sap2010:WorkflowViewState.IdRef="Assign_4">
+                      <Assign sap2010:Annotation.AnnotationText="Records the problem so the invoice goes to review.&#xA;In: in_VendorId&#xA;Out: out_VendorIssue" DisplayName="Set issue vendor inactive" sap2010:WorkflowViewState.IdRef="Assign_4">
                         <Assign.To>
                           <OutArgument x:TypeArguments="x:String">[out_VendorIssue]</OutArgument>
                         </Assign.To>
@@ -157,6 +157,6 @@
         </Sequence>
       </If.Else>
     </If>
-    <ui:LogMessage DisplayName="Log vendor check result" Level="Info" Message="[If(String.IsNullOrEmpty(out_VendorIssue), &quot;Vendor '&quot; &amp; in_VendorId.Trim() &amp; &quot;' found in VendorsList and active.&quot;, &quot;Vendor check: &quot; &amp; out_VendorIssue)]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+    <ui:LogMessage sap2010:Annotation.AnnotationText="Logs if the vendor was found and active, or the problem.&#xA;In: in_VendorId, out_VendorIssue&#xA;Out: log line" DisplayName="Log vendor check result" Level="Info" Message="[If(String.IsNullOrEmpty(out_VendorIssue), &quot;Vendor '&quot; &amp; in_VendorId.Trim() &amp; &quot;' found in VendorsList and active.&quot;, &quot;Vendor check: &quot; &amp; out_VendorIssue)]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
   </Sequence>
 </Activity>
