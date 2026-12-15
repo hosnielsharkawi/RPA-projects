@@ -42,7 +42,7 @@ Two robots that handle leave requests from the form to the manager's decision.
 [Project details](Projects/TimeOffRequests)
 
 ### 4. Yearly Vendor Report
-`REFramework` `Orchestrator Queues` `UI Automation` `Excel` `AWS EC2` · *UiPath Automation Developer Professional certification project*
+`REFramework` `Orchestrator Queues` `UI Automation` `Excel` `AWS EC2` · *UiPath Academy Automation Developer Professional training project*
 
 Two robots that build each client's yearly report in ACME System 1, from the open work item to the uploaded file.
 

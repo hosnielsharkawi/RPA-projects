@@ -1,6 +1,6 @@
 # Yearly Vendor Report (ACME System 1)
 
-Built as the final project of the UiPath Automation Developer Professional certification. Two UiPath robots that build each client's yearly report in ACME System 1. A person used to open every work item, download twelve monthly reports, copy them into one file, upload it and close the work item. Now the robots do all of it, and the person gets one email at the end with every client's report.
+Built as the final project of the UiPath Academy Automation Developer Professional training. Two UiPath robots that build each client's yearly report in ACME System 1. A person used to open every work item, download twelve monthly reports, copy them into one file, upload it and close the work item. Now the robots do all of it, and the person gets one email at the end with every client's report.
 
 Both robots run unattended on an AWS EC2 Windows machine, started from UiPath Orchestrator in Automation Cloud.
 
